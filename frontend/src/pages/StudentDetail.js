@@ -1,0 +1,661 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { ogrenciAPI, gorevAPI, denemeSonucuAPI } from '../services/api';
+import { Button } from '../components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { Progress } from '../components/ui/progress';
+import { Badge } from '../components/ui/badge';
+import { Checkbox } from '../components/ui/checkbox';
+import { ArrowLeft, Plus, FileText, Trash2 } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import jsPDF from 'jspdf';
+
+const StudentDetail = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [ogrenci, setOgrenci] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [showGorevForm, setShowGorevForm] = useState(false);
+  const [showSonucForm, setShowSonucForm] = useState(false);
+  const [gorevForm, setGorevForm] = useState({ tarih: '', aciklama: '' });
+  const [sonucForm, setSonucForm] = useState({
+    tarih: '',
+    sinav_tipi: 'TYT',
+    ders_adi: '',
+    dogru: 0,
+    yanlis: 0,
+    notlar: ''
+  });
+
+  useEffect(() => {
+    fetchOgrenci();
+  }, [id]);
+
+  const fetchOgrenci = async () => {
+    try {
+      const response = await ogrenciAPI.getById(id);
+      setOgrenci(response.data);
+    } catch (error) {
+      console.error('Öğrenci yüklenirken hata:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleKonuToggle = async (konuId, isTyt, currentStatus) => {
+    try {
+      const data = {
+        konu_id: konuId,
+        tamamlandi: !currentStatus,
+        tamamlanma_tarihi: !currentStatus ? new Date().toISOString().split('T')[0] : null
+      };
+
+      if (isTyt) {
+        await ogrenciAPI.updateTytKonu(id, konuId, data);
+      } else {
+        await ogrenciAPI.updateAytKonu(id, konuId, data);
+      }
+
+      fetchOgrenci();
+    } catch (error) {
+      console.error('Konu güncellenirken hata:', error);
+    }
+  };
+
+  const handleAddGorev = async (e) => {
+    e.preventDefault();
+    try {
+      await gorevAPI.create(id, gorevForm);
+      setGorevForm({ tarih: '', aciklama: '' });
+      setShowGorevForm(false);
+      fetchOgrenci();
+    } catch (error) {
+      console.error('Görev eklenirken hata:', error);
+    }
+  };
+
+  const handleToggleGorev = async (gorevId, currentStatus) => {
+    try {
+      await gorevAPI.update(id, gorevId, {
+        tamamlandi: !currentStatus,
+        tamamlanma_tarihi: !currentStatus ? new Date().toISOString().split('T')[0] : null
+      });
+      fetchOgrenci();
+    } catch (error) {
+      console.error('Görev güncellenirken hata:', error);
+    }
+  };
+
+  const handleDeleteGorev = async (gorevId) => {
+    if (window.confirm('Bu görevi silmek istediğinize emin misiniz?')) {
+      try {
+        await gorevAPI.delete(id, gorevId);
+        fetchOgrenci();
+      } catch (error) {
+        console.error('Görev silinirken hata:', error);
+      }
+    }
+  };
+
+  const handleAddSonuc = async (e) => {
+    e.preventDefault();
+    try {
+      await denemeSonucuAPI.create(id, sonucForm);
+      setSonucForm({
+        tarih: '',
+        sinav_tipi: 'TYT',
+        ders_adi: '',
+        dogru: 0,
+        yanlis: 0,
+        notlar: ''
+      });
+      setShowSonucForm(false);
+      fetchOgrenci();
+    } catch (error) {
+      console.error('Deneme sonucu eklenirken hata:', error);
+    }
+  };
+
+  const handleDeleteSonuc = async (sonucId) => {
+    if (window.confirm('Bu deneme sonucunu silmek istediğinize emin misiniz?')) {
+      try {
+        await denemeSonucuAPI.delete(id, sonucId);
+        fetchOgrenci();
+      } catch (error) {
+        console.error('Deneme sonucu silinirken hata:', error);
+      }
+    }
+  };
+
+  const generatePDF = () => {
+    const doc = new jsPDF();
+    
+    // Header
+    doc.setFontSize(20);
+    doc.text('Öğrenci Özet Raporu', 105, 20, { align: 'center' });
+    
+    // Student Info
+    doc.setFontSize(12);
+    doc.text(`Ad Soyad: ${ogrenci.ad_soyad}`, 20, 40);
+    doc.text(`Bölüm: ${ogrenci.bolum}`, 20, 50);
+    
+    // Progress
+    const totalTopics = ogrenci.tyt_konular.length + ogrenci.ayt_konular.length;
+    const completedTopics = [...ogrenci.tyt_konular, ...ogrenci.ayt_konular].filter(k => k.tamamlandi).length;
+    const progress = Math.round((completedTopics / totalTopics) * 100);
+    
+    doc.text(`İlerleme: %${progress}`, 20, 60);
+    doc.text(`Tamamlanan Konu: ${completedTopics} / ${totalTopics}`, 20, 70);
+    
+    // Average Net
+    if (ogrenci.deneme_sonuclari.length > 0) {
+      const avgNet = (ogrenci.deneme_sonuclari.reduce((sum, s) => sum + s.net, 0) / ogrenci.deneme_sonuclari.length).toFixed(2);
+      doc.text(`Ortalama Net: ${avgNet}`, 20, 80);
+    }
+    
+    // Strengths & Weaknesses
+    doc.setFontSize(14);
+    doc.text('Güçlü Yönler:', 20, 100);
+    doc.setFontSize(11);
+    (ogrenci.guclu_yonler || []).forEach((guclu, idx) => {
+      doc.text(`• ${guclu}`, 25, 110 + (idx * 8));
+    });
+    
+    doc.setFontSize(14);
+    doc.text('Zayıf Yönler:', 20, 140);
+    doc.setFontSize(11);
+    (ogrenci.zayif_yonler || []).forEach((zayif, idx) => {
+      doc.text(`• ${zayif}`, 25, 150 + (idx * 8));
+    });
+    
+    // Motivation Message
+    if (ogrenci.motivasyon_mesaji) {
+      doc.setFontSize(14);
+      doc.text('Motivasyon Mesajı:', 20, 180);
+      doc.setFontSize(11);
+      doc.text(ogrenci.motivasyon_mesaji, 20, 190, { maxWidth: 170 });
+    }
+    
+    doc.save(`${ogrenci.ad_soyad}_rapor.pdf`);
+  };
+
+  const getChartData = () => {
+    if (!ogrenci || !ogrenci.deneme_sonuclari) return [];
+    
+    // Group by date and exam type
+    const dataMap = {};
+    ogrenci.deneme_sonuclari.forEach(sonuc => {
+      const key = `${sonuc.tarih}-${sonuc.sinav_tipi}`;
+      if (!dataMap[key]) {
+        dataMap[key] = {
+          tarih: sonuc.tarih,
+          tip: sonuc.sinav_tipi,
+          net: 0,
+          count: 0
+        };
+      }
+      dataMap[key].net += sonuc.net;
+      dataMap[key].count += 1;
+    });
+    
+    return Object.values(dataMap).map(d => ({
+      tarih: d.tarih,
+      tip: d.tip,
+      ortalama_net: (d.net / d.count).toFixed(2)
+    })).sort((a, b) => new Date(a.tarih) - new Date(b.tarih));
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Yükleniyor...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!ogrenci) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-gray-600">Öğrenci bulunamadı</p>
+          <Button onClick={() => navigate('/dashboard')} className="mt-4">
+            Dashboard'a Dön
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const totalTopics = ogrenci.tyt_konular.length + ogrenci.ayt_konular.length;
+  const completedTopics = [...ogrenci.tyt_konular, ...ogrenci.ayt_konular].filter(k => k.tamamlandi).length;
+  const progress = totalTopics > 0 ? Math.round((completedTopics / totalTopics) * 100) : 0;
+
+  return (
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-7xl mx-auto px-4">
+        <Button 
+          variant="ghost" 
+          onClick={() => navigate('/dashboard')}
+          className="mb-4"
+          data-testid="back-to-dashboard-button"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Dashboard'a Dön
+        </Button>
+
+        {/* Student Header */}
+        <Card className="mb-6">
+          <CardHeader>
+            <div className="flex justify-between items-start">
+              <div>
+                <CardTitle className="text-2xl">{ogrenci.ad_soyad}</CardTitle>
+                <CardDescription className="mt-2">
+                  <div className="flex gap-4 text-sm">
+                    <span>📧 {ogrenci.email || 'Email yok'}</span>
+                    <span>📞 {ogrenci.telefon || 'Telefon yok'}</span>
+                  </div>
+                </CardDescription>
+              </div>
+              <div className="flex gap-2">
+                <Badge className="text-base px-4 py-2">{ogrenci.bolum}</Badge>
+                <Button onClick={generatePDF} data-testid="generate-pdf-button">
+                  <FileText className="w-4 h-4 mr-2" />
+                  PDF İndir
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-4 gap-4">
+              <div>
+                <p className="text-sm text-gray-600">Konu İlerlemesi</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <Progress value={progress} className="flex-1" />
+                  <span className="text-sm font-semibold">{progress}%</span>
+                </div>
+                <p className="text-xs text-gray-500 mt-1">{completedTopics} / {totalTopics} konu</p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-600">Çalışma Saati</p>
+                <p className="text-2xl font-bold text-blue-600">{ogrenci.toplam_calisma_saati || 0}</p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-600">Aktif Görev</p>
+                <p className="text-2xl font-bold text-purple-600">
+                  {ogrenci.gorevler?.filter(g => !g.tamamlandi).length || 0}
+                </p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-600">Deneme Sayısı</p>
+                <p className="text-2xl font-bold text-green-600">
+                  {ogrenci.deneme_sonuclari?.length || 0}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Tabs */}
+        <Tabs defaultValue="konular" className="space-y-4">
+          <TabsList>
+            <TabsTrigger value="konular" data-testid="tab-topics">Konular</TabsTrigger>
+            <TabsTrigger value="gorevler" data-testid="tab-tasks">Görevler</TabsTrigger>
+            <TabsTrigger value="denemeler" data-testid="tab-exams">Deneme Sonuçları</TabsTrigger>
+            <TabsTrigger value="grafikler" data-testid="tab-charts">Grafikler</TabsTrigger>
+          </TabsList>
+
+          {/* Konular Tab */}
+          <TabsContent value="konular">
+            <div className="grid grid-cols-2 gap-6">
+              {/* TYT Konular */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>TYT Konuları</CardTitle>
+                  <CardDescription>
+                    {ogrenci.tyt_konular.filter(k => k.tamamlandi).length} / {ogrenci.tyt_konular.length} konu tamamlandı
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-2 max-h-[600px] overflow-y-auto">
+                  {ogrenci.tyt_konular.map((konu) => (
+                    <div 
+                      key={konu.konu_id} 
+                      className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded"
+                      data-testid={`tyt-topic-${konu.konu_id}`}
+                    >
+                      <Checkbox
+                        checked={konu.tamamlandi}
+                        onCheckedChange={() => handleKonuToggle(konu.konu_id, true, konu.tamamlandi)}
+                      />
+                      <span className={konu.tamamlandi ? 'line-through text-gray-400' : ''}>
+                        {konu.konu_adi}
+                      </span>
+                      {konu.tamamlanma_tarihi && (
+                        <span className="text-xs text-gray-400 ml-auto">
+                          {konu.tamamlanma_tarihi}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+
+              {/* AYT Konular */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>AYT Konuları ({ogrenci.bolum})</CardTitle>
+                  <CardDescription>
+                    {ogrenci.ayt_konular.filter(k => k.tamamlandi).length} / {ogrenci.ayt_konular.length} konu tamamlandı
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-2 max-h-[600px] overflow-y-auto">
+                  {ogrenci.ayt_konular.map((konu) => (
+                    <div 
+                      key={konu.konu_id} 
+                      className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded"
+                      data-testid={`ayt-topic-${konu.konu_id}`}
+                    >
+                      <Checkbox
+                        checked={konu.tamamlandi}
+                        onCheckedChange={() => handleKonuToggle(konu.konu_id, false, konu.tamamlandi)}
+                      />
+                      <span className={konu.tamamlandi ? 'line-through text-gray-400' : ''}>
+                        {konu.konu_adi}
+                      </span>
+                      {konu.tamamlanma_tarihi && (
+                        <span className="text-xs text-gray-400 ml-auto">
+                          {konu.tamamlanma_tarihi}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Görevler Tab */}
+          <TabsContent value="gorevler">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <CardTitle>Görevler</CardTitle>
+                    <CardDescription>
+                      Öğrenciye atanan günlük/haftalık görevler
+                    </CardDescription>
+                  </div>
+                  <Button onClick={() => setShowGorevForm(!showGorevForm)} data-testid="add-task-button">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Yeni Görev
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {showGorevForm && (
+                  <form onSubmit={handleAddGorev} className="border rounded-lg p-4 bg-gray-50 space-y-3">
+                    <div>
+                      <label className="text-sm font-medium">Tarih</label>
+                      <input
+                        type="date"
+                        value={gorevForm.tarih}
+                        onChange={(e) => setGorevForm({...gorevForm, tarih: e.target.value})}
+                        className="w-full mt-1 px-3 py-2 border rounded-md"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium">Açıklama</label>
+                      <textarea
+                        value={gorevForm.aciklama}
+                        onChange={(e) => setGorevForm({...gorevForm, aciklama: e.target.value})}
+                        className="w-full mt-1 px-3 py-2 border rounded-md"
+                        rows="3"
+                        required
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button type="submit" size="sm">Kaydet</Button>
+                      <Button type="button" variant="outline" size="sm" onClick={() => setShowGorevForm(false)}>
+                        İptal
+                      </Button>
+                    </div>
+                  </form>
+                )}
+
+                <div className="space-y-2">
+                  {ogrenci.gorevler && ogrenci.gorevler.length > 0 ? (
+                    ogrenci.gorevler.map((gorev) => (
+                      <div 
+                        key={gorev.id} 
+                        className="flex items-start gap-3 p-3 border rounded-lg hover:bg-gray-50"
+                        data-testid={`task-${gorev.id}`}
+                      >
+                        <Checkbox
+                          checked={gorev.tamamlandi}
+                          onCheckedChange={() => handleToggleGorev(gorev.id, gorev.tamamlandi)}
+                        />
+                        <div className="flex-1">
+                          <p className={gorev.tamamlandi ? 'line-through text-gray-400' : ''}>
+                            {gorev.aciklama}
+                          </p>
+                          <div className="flex gap-4 text-xs text-gray-500 mt-1">
+                            <span>📅 {gorev.tarih}</span>
+                            {gorev.tamamlanma_tarihi && (
+                              <span>✅ Tamamlandı: {gorev.tamamlanma_tarihi}</span>
+                            )}
+                          </div>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleDeleteGorev(gorev.id)}
+                        >
+                          <Trash2 className="w-4 h-4 text-red-500" />
+                        </Button>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-center text-gray-500 py-8">Henüz görev eklenmemiş</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Denemeler Tab */}
+          <TabsContent value="denemeler">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <CardTitle>Deneme Sınav Sonuçları</CardTitle>
+                    <CardDescription>
+                      Öğrencinin deneme sınavı performansı
+                    </CardDescription>
+                  </div>
+                  <Button onClick={() => setShowSonucForm(!showSonucForm)} data-testid="add-exam-result-button">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Yeni Sonuç
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {showSonucForm && (
+                  <form onSubmit={handleAddSonuc} className="border rounded-lg p-4 bg-gray-50 space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-sm font-medium">Tarih</label>
+                        <input
+                          type="date"
+                          value={sonucForm.tarih}
+                          onChange={(e) => setSonucForm({...sonucForm, tarih: e.target.value})}
+                          className="w-full mt-1 px-3 py-2 border rounded-md"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium">Sınav Tipi</label>
+                        <select
+                          value={sonucForm.sinav_tipi}
+                          onChange={(e) => setSonucForm({...sonucForm, sinav_tipi: e.target.value})}
+                          className="w-full mt-1 px-3 py-2 border rounded-md"
+                        >
+                          <option value="TYT">TYT</option>
+                          <option value="AYT">AYT</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium">Ders Adı</label>
+                      <input
+                        type="text"
+                        value={sonucForm.ders_adi}
+                        onChange={(e) => setSonucForm({...sonucForm, ders_adi: e.target.value})}
+                        className="w-full mt-1 px-3 py-2 border rounded-md"
+                        placeholder="Örn: Matematik"
+                        required
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-sm font-medium">Doğru</label>
+                        <input
+                          type="number"
+                          value={sonucForm.dogru}
+                          onChange={(e) => setSonucForm({...sonucForm, dogru: parseInt(e.target.value)})}
+                          className="w-full mt-1 px-3 py-2 border rounded-md"
+                          min="0"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium">Yanlış</label>
+                        <input
+                          type="number"
+                          value={sonucForm.yanlis}
+                          onChange={(e) => setSonucForm({...sonucForm, yanlis: parseInt(e.target.value)})}
+                          className="w-full mt-1 px-3 py-2 border rounded-md"
+                          min="0"
+                          required
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium">Notlar</label>
+                      <textarea
+                        value={sonucForm.notlar}
+                        onChange={(e) => setSonucForm({...sonucForm, notlar: e.target.value})}
+                        className="w-full mt-1 px-3 py-2 border rounded-md"
+                        rows="2"
+                        placeholder="Opsiyonel notlar..."
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button type="submit" size="sm">Kaydet</Button>
+                      <Button type="button" variant="outline" size="sm" onClick={() => setShowSonucForm(false)}>
+                        İptal
+                      </Button>
+                    </div>
+                  </form>
+                )}
+
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b">
+                        <th className="text-left p-2">Tarih</th>
+                        <th className="text-left p-2">Tip</th>
+                        <th className="text-left p-2">Ders</th>
+                        <th className="text-center p-2">Doğru</th>
+                        <th className="text-center p-2">Yanlış</th>
+                        <th className="text-center p-2">Net</th>
+                        <th className="text-left p-2">Notlar</th>
+                        <th className="text-center p-2">İşlem</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ogrenci.deneme_sonuclari && ogrenci.deneme_sonuclari.length > 0 ? (
+                        ogrenci.deneme_sonuclari.map((sonuc) => (
+                          <tr key={sonuc.id} className="border-b hover:bg-gray-50" data-testid={`exam-result-${sonuc.id}`}>
+                            <td className="p-2">{sonuc.tarih}</td>
+                            <td className="p-2">
+                              <Badge variant={sonuc.sinav_tipi === 'TYT' ? 'default' : 'secondary'}>
+                                {sonuc.sinav_tipi}
+                              </Badge>
+                            </td>
+                            <td className="p-2">{sonuc.ders_adi}</td>
+                            <td className="text-center p-2 text-green-600 font-semibold">{sonuc.dogru}</td>
+                            <td className="text-center p-2 text-red-600 font-semibold">{sonuc.yanlis}</td>
+                            <td className="text-center p-2 text-blue-600 font-bold">{sonuc.net.toFixed(2)}</td>
+                            <td className="p-2 text-sm text-gray-600">{sonuc.notlar || '-'}</td>
+                            <td className="text-center p-2">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleDeleteSonuc(sonuc.id)}
+                              >
+                                <Trash2 className="w-4 h-4 text-red-500" />
+                              </Button>
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan="8" className="text-center text-gray-500 py-8">
+                            Henüz deneme sonucu eklenmemiş
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Grafikler Tab */}
+          <TabsContent value="grafikler">
+            <Card>
+              <CardHeader>
+                <CardTitle>Performans Grafikleri</CardTitle>
+                <CardDescription>
+                  Deneme sınavı net değerlerinin zamana göre değişimi
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {getChartData().length > 0 ? (
+                  <ResponsiveContainer width="100%" height={400}>
+                    <LineChart data={getChartData()}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="tarih" />
+                      <YAxis />
+                      <Tooltip />
+                      <Legend />
+                      <Line 
+                        type="monotone" 
+                        dataKey="ortalama_net" 
+                        stroke="#8884d8" 
+                        name="Ortalama Net" 
+                        strokeWidth={2}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="text-center text-gray-500 py-12">
+                    Grafik göstermek için yeterli deneme sonucu bulunmuyor
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+};
+
+export default StudentDetail;
