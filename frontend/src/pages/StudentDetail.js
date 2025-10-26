@@ -273,12 +273,15 @@ const StudentDetail = () => {
         </Button>
 
         {/* Student Header */}
-        <Card className="mb-6">
-          <CardHeader>
+        <Card className="mb-6 shadow-2xl border-2 border-purple-200">
+          <CardHeader className="bg-gradient-to-r from-purple-500 to-pink-500 text-white">
             <div className="flex justify-between items-start">
               <div>
-                <CardTitle className="text-2xl">{ogrenci.ad_soyad}</CardTitle>
-                <CardDescription className="mt-2">
+                <CardTitle className="text-3xl flex items-center gap-2">
+                  {ogrenci.ad_soyad}
+                  <Sparkles className="w-6 h-6" />
+                </CardTitle>
+                <CardDescription className="mt-2 text-purple-100">
                   <div className="flex gap-4 text-sm">
                     <span>📧 {ogrenci.email || 'Email yok'}</span>
                     <span>📞 {ogrenci.telefon || 'Telefon yok'}</span>
@@ -286,37 +289,42 @@ const StudentDetail = () => {
                 </CardDescription>
               </div>
               <div className="flex gap-2">
-                <Badge className="text-base px-4 py-2">{ogrenci.bolum}</Badge>
-                <Button onClick={generatePDF} data-testid="generate-pdf-button">
+                <Badge className="text-base px-4 py-2 bg-white text-purple-600">{ogrenci.bolum}</Badge>
+                <Button onClick={generatePDF} className="bg-white text-purple-600 hover:bg-purple-50" data-testid="generate-pdf-button">
                   <FileText className="w-4 h-4 mr-2" />
                   PDF İndir
                 </Button>
               </div>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-6">
             <div className="grid grid-cols-4 gap-4">
-              <div>
-                <p className="text-sm text-gray-600">Konu İlerlemesi</p>
-                <div className="flex items-center gap-2 mt-1">
-                  <Progress value={progress} className="flex-1" />
-                  <span className="text-sm font-semibold">{progress}%</span>
+              <div className="bg-gradient-to-br from-blue-50 to-cyan-50 p-4 rounded-lg border-2 border-blue-200">
+                <p className="text-sm text-gray-600 mb-2">Konu İlerlemesi</p>
+                <div className="relative h-4 bg-gray-200 rounded-full overflow-hidden mb-2">
+                  <div 
+                    className="absolute inset-y-0 left-0 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full transition-all"
+                    style={{ width: `${progress}%` }}
+                  />
                 </div>
-                <p className="text-xs text-gray-500 mt-1">{completedTopics} / {totalTopics} konu</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-2xl font-bold text-blue-600">{progress}%</span>
+                  <span className="text-xs text-gray-500">{completedTopics} / {totalTopics}</span>
+                </div>
               </div>
-              <div>
+              <div className="bg-gradient-to-br from-purple-50 to-pink-50 p-4 rounded-lg border-2 border-purple-200">
                 <p className="text-sm text-gray-600">Çalışma Saati</p>
-                <p className="text-2xl font-bold text-blue-600">{ogrenci.toplam_calisma_saati || 0}</p>
+                <p className="text-3xl font-bold text-purple-600">{ogrenci.toplam_calisma_saati || 0}</p>
               </div>
-              <div>
+              <div className="bg-gradient-to-br from-green-50 to-emerald-50 p-4 rounded-lg border-2 border-green-200">
                 <p className="text-sm text-gray-600">Aktif Görev</p>
-                <p className="text-2xl font-bold text-purple-600">
+                <p className="text-3xl font-bold text-green-600">
                   {ogrenci.gorevler?.filter(g => !g.tamamlandi).length || 0}
                 </p>
               </div>
-              <div>
+              <div className="bg-gradient-to-br from-orange-50 to-red-50 p-4 rounded-lg border-2 border-orange-200">
                 <p className="text-sm text-gray-600">Deneme Sayısı</p>
-                <p className="text-2xl font-bold text-green-600">
+                <p className="text-3xl font-bold text-orange-600">
                   {ogrenci.deneme_sonuclari?.length || 0}
                 </p>
               </div>
