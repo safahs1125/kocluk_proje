@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import StudentDetail from './pages/StudentDetail';
 import AddStudent from './pages/AddStudent';
+import TopicManagement from './pages/TopicManagement';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
