@@ -16,6 +16,8 @@ const StudentDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [ogrenci, setOgrenci] = useState(null);
+  const [dersler, setDersler] = useState([]);
+  const [konularByDers, setKonularByDers] = useState({});
   const [loading, setLoading] = useState(true);
   const [showGorevForm, setShowGorevForm] = useState(false);
   const [showSonucForm, setShowSonucForm] = useState(false);
@@ -30,8 +32,32 @@ const StudentDetail = () => {
   });
 
   useEffect(() => {
-    fetchOgrenci();
+    fetchData();
   }, [id]);
+
+  const fetchData = async () => {
+    try {
+      const [ogrenciRes, derslerRes] = await Promise.all([
+        ogrenciAPI.getById(id),
+        dersAPI.getAll()
+      ]);
+      
+      setOgrenci(ogrenciRes.data);
+      setDersler(derslerRes.data);
+      
+      // Group konular by ders
+      const grouped = {};
+      for (const ders of derslerRes.data) {
+        const konularRes = await konuAPI.getAll({ ders_id: ders.id });
+        grouped[ders.id] = konularRes.data.sort((a, b) => a.sira - b.sira);
+      }
+      setKonularByDers(grouped);
+    } catch (error) {
+      console.error('Veri yükleme hatası:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const fetchOgrenci = async () => {
     try {
@@ -39,8 +65,6 @@ const StudentDetail = () => {
       setOgrenci(response.data);
     } catch (error) {
       console.error('Öğrenci yüklenirken hata:', error);
-    } finally {
-      setLoading(false);
     }
   };
 
