@@ -334,11 +334,23 @@ const StudentDetail = () => {
 
         {/* Tabs */}
         <Tabs defaultValue="konular" className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="konular" data-testid="tab-topics">Konular</TabsTrigger>
-            <TabsTrigger value="gorevler" data-testid="tab-tasks">Görevler</TabsTrigger>
-            <TabsTrigger value="denemeler" data-testid="tab-exams">Deneme Sonuçları</TabsTrigger>
-            <TabsTrigger value="grafikler" data-testid="tab-charts">Grafikler</TabsTrigger>
+          <TabsList className="bg-white shadow-lg border-2">
+            <TabsTrigger value="konular" data-testid="tab-topics" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-500 data-[state=active]:text-white">
+              Konular
+            </TabsTrigger>
+            <TabsTrigger value="gorevler" data-testid="tab-tasks" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-500 data-[state=active]:to-emerald-500 data-[state=active]:text-white">
+              Görevler
+            </TabsTrigger>
+            <TabsTrigger value="denemeler" data-testid="tab-exams" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-500 data-[state=active]:to-red-500 data-[state=active]:text-white">
+              Deneme Sonuçları
+            </TabsTrigger>
+            <TabsTrigger value="grafikler" data-testid="tab-charts" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-500 data-[state=active]:to-purple-500 data-[state=active]:text-white">
+              Grafikler
+            </TabsTrigger>
+            <TabsTrigger value="ai-analiz" data-testid="tab-ai" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white">
+              <Sparkles className="w-4 h-4 mr-1" />
+              AI Analiz
+            </TabsTrigger>
           </TabsList>
 
           {/* Konular Tab */}
