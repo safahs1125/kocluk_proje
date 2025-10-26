@@ -123,43 +123,47 @@ const Dashboard = () => {
         {/* Stats Cards */}
         {stats && (
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <Card data-testid="stats-total-students">
+            <Card className="shadow-xl border-2 border-blue-200 hover:shadow-2xl transition-shadow bg-gradient-to-br from-blue-500 to-cyan-500 text-white" data-testid="stats-total-students">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Toplam Öğrenci</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
+                <Users className="h-6 w-6" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stats.toplam_ogrenci}</div>
+                <div className="text-3xl font-bold">{stats.toplam_ogrenci}</div>
+                <p className="text-xs text-blue-100 mt-1">Aktif öğrenciler</p>
               </CardContent>
             </Card>
 
-            <Card data-testid="stats-active-tasks">
+            <Card className="shadow-xl border-2 border-purple-200 hover:shadow-2xl transition-shadow bg-gradient-to-br from-purple-500 to-pink-500 text-white" data-testid="stats-active-tasks">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Aktif Görevler</CardTitle>
-                <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                <BarChart3 className="h-6 w-6" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stats.aktif_gorev}</div>
+                <div className="text-3xl font-bold">{stats.aktif_gorev}</div>
+                <p className="text-xs text-purple-100 mt-1">Bekleyen görevler</p>
               </CardContent>
             </Card>
 
-            <Card data-testid="stats-completed-tasks">
+            <Card className="shadow-xl border-2 border-green-200 hover:shadow-2xl transition-shadow bg-gradient-to-br from-green-500 to-emerald-500 text-white" data-testid="stats-completed-tasks">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Tamamlanan Görevler</CardTitle>
-                <CheckCircle className="h-4 w-4 text-muted-foreground" />
+                <CheckCircle className="h-6 w-6" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stats.tamamlanan_gorev}</div>
+                <div className="text-3xl font-bold">{stats.tamamlanan_gorev}</div>
+                <p className="text-xs text-green-100 mt-1">Başarılı tamamlanan</p>
               </CardContent>
             </Card>
 
-            <Card data-testid="stats-average-net">
+            <Card className="shadow-xl border-2 border-orange-200 hover:shadow-2xl transition-shadow bg-gradient-to-br from-orange-500 to-red-500 text-white" data-testid="stats-average-net">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Ortalama Net</CardTitle>
-                <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                <TrendingUp className="h-6 w-6" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stats.ortalama_net}</div>
+                <div className="text-3xl font-bold">{stats.ortalama_net}</div>
+                <p className="text-xs text-orange-100 mt-1">Genel başarı</p>
               </CardContent>
             </Card>
           </div>
