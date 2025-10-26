@@ -222,6 +222,14 @@ async def delete_konu(konu_id: str, current_user: dict = Depends(get_current_use
         raise HTTPException(status_code=404, detail="Konu bulunamadı")
     return {"message": "Konu silindi"}
 
+@api_router.put("/konular/{konu_id}/reorder")
+async def reorder_konu(konu_id: str, new_sira: int, current_user: dict = Depends(get_current_user)):
+    # Update the topic's order
+    result = await db.konular.update_one({"id": konu_id}, {"$set": {"sira": new_sira}})
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Konu bulunamadı")
+    return {"message": "Konu sırası güncellendi"}
+
 # ==================== ÖĞRENCI ROUTES ====================
 
 @api_router.get("/ogrenciler", response_model=List[Ogrenci])
