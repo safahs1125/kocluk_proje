@@ -86,19 +86,35 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <header className="bg-white shadow-lg border-b-4 border-gradient-to-r from-blue-500 to-purple-500">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">TYT/AYT Öğrenci Takip Sistemi</h1>
-              <p className="text-sm text-gray-500">Hoş geldiniz, {user?.ad_soyad}</p>
+              <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                TYT/AYT Öğrenci Takip Sistemi
+              </h1>
+              <p className="text-sm text-gray-600 mt-1 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-yellow-500" />
+                Hoş geldiniz, {user?.ad_soyad}
+              </p>
             </div>
-            <Button variant="outline" onClick={logout} data-testid="logout-button">
-              <LogOut className="w-4 h-4 mr-2" />
-              Çıkış Yap
-            </Button>
+            <div className="flex gap-3">
+              <Button 
+                variant="outline" 
+                onClick={() => navigate('/konu-yonetimi')}
+                className="border-purple-300 hover:bg-purple-50"
+                data-testid="manage-topics-button"
+              >
+                <Settings className="w-4 h-4 mr-2" />
+                Konu Yönetimi
+              </Button>
+              <Button variant="outline" onClick={logout} data-testid="logout-button">
+                <LogOut className="w-4 h-4 mr-2" />
+                Çıkış Yap
+              </Button>
+            </div>
           </div>
         </div>
       </header>
