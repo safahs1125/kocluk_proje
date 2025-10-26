@@ -207,17 +207,17 @@ const Dashboard = () => {
             {filteredOgrenciler.map((ogrenci) => (
               <Card 
                 key={ogrenci.id} 
-                className="hover:shadow-lg transition-shadow cursor-pointer"
+                className="hover:shadow-2xl transition-all cursor-pointer border-2 hover:border-blue-400 transform hover:scale-105"
                 onClick={() => navigate(`/ogrenci/${ogrenci.id}`)}
                 data-testid={`student-card-${ogrenci.id}`}
               >
                 <CardHeader>
                   <div className="flex justify-between items-start">
                     <div>
-                      <CardTitle className="text-lg">{ogrenci.ad_soyad}</CardTitle>
-                      <CardDescription>{ogrenci.email || 'Email yok'}</CardDescription>
+                      <CardTitle className="text-lg text-gray-800">{ogrenci.ad_soyad}</CardTitle>
+                      <CardDescription className="text-gray-600">{ogrenci.email || 'Email yok'}</CardDescription>
                     </div>
-                    <Badge className={getBolumColor(ogrenci.bolum)}>
+                    <Badge className={`${getBolumColor(ogrenci.bolum)} text-white px-3 py-1 shadow-md`}>
                       {ogrenci.bolum}
                     </Badge>
                   </div>
@@ -225,31 +225,42 @@ const Dashboard = () => {
                 <CardContent className="space-y-4">
                   <div>
                     <div className="flex justify-between text-sm mb-2">
-                      <span className="text-gray-600">Konu İlerlemesi</span>
-                      <span className="font-semibold">{calculateProgress(ogrenci)}%</span>
+                      <span className="text-gray-700 font-medium">Konu İlerlemesi</span>
+                      <span className="font-bold text-lg">{calculateProgress(ogrenci)}%</span>
                     </div>
-                    <Progress value={calculateProgress(ogrenci)} className="h-2" />
+                    <div className="relative h-3 bg-gray-200 rounded-full overflow-hidden shadow-inner">
+                      <div 
+                        className={`absolute inset-y-0 left-0 ${getProgressColor(calculateProgress(ogrenci))} rounded-full transition-all duration-500 shadow-lg`}
+                        style={{ width: `${calculateProgress(ogrenci)}%` }}
+                      />
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <p className="text-gray-600">Ortalama Net</p>
-                      <p className="text-lg font-semibold text-blue-600">
+                    <div className="bg-gradient-to-br from-blue-50 to-cyan-50 p-3 rounded-lg border border-blue-200">
+                      <p className="text-gray-600 text-xs">Ortalama Net</p>
+                      <p className="text-2xl font-bold text-blue-600">
                         {calculateAverageNet(ogrenci)}
                       </p>
                     </div>
-                    <div>
-                      <p className="text-gray-600">Deneme Sayısı</p>
-                      <p className="text-lg font-semibold text-purple-600">
+                    <div className="bg-gradient-to-br from-purple-50 to-pink-50 p-3 rounded-lg border border-purple-200">
+                      <p className="text-gray-600 text-xs">Deneme Sayısı</p>
+                      <p className="text-2xl font-bold text-purple-600">
                         {ogrenci.deneme_sonuclari?.length || 0}
                       </p>
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t">
-                    <div className="flex justify-between text-xs text-gray-500">
-                      <span>Aktif Görev: {ogrenci.gorevler?.filter(g => !g.tamamlandi).length || 0}</span>
-                      <span>Çalışma: {ogrenci.toplam_calisma_saati || 0} saat</span>
+                  <div className="pt-4 border-t border-gray-200">
+                    <div className="flex justify-between text-xs">
+                      <span className="flex items-center gap-1 text-gray-600">
+                        <CheckCircle className="w-3 h-3" />
+                        Aktif Görev: <span className="font-bold">{ogrenci.gorevler?.filter(g => !g.tamamlandi).length || 0}</span>
+                      </span>
+                      <span className="flex items-center gap-1 text-gray-600">
+                        <TrendingUp className="w-3 h-3" />
+                        Çalışma: <span className="font-bold">{ogrenci.toplam_calisma_saati || 0} saat</span>
+                      </span>
                     </div>
                   </div>
                 </CardContent>
