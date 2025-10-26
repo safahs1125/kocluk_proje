@@ -697,6 +697,11 @@ const StudentDetail = () => {
               </CardContent>
             </Card>
           </TabsContent>
+
+          {/* AI Analiz Tab */}
+          <TabsContent value="ai-analiz">
+            <AIAnalysis ogrenci={ogrenci} />
+          </TabsContent>
         </Tabs>
       </div>
     </div>
