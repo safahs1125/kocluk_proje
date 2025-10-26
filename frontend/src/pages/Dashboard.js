@@ -61,11 +61,17 @@ const Dashboard = () => {
 
   const getBolumColor = (bolum) => {
     switch (bolum) {
-      case 'Sayısal': return 'bg-blue-500';
-      case 'Eşit Ağırlık': return 'bg-purple-500';
-      case 'Sözel': return 'bg-green-500';
-      default: return 'bg-gray-500';
+      case 'Sayısal': return 'bg-gradient-to-r from-blue-500 to-cyan-500';
+      case 'Eşit Ağırlık': return 'bg-gradient-to-r from-purple-500 to-pink-500';
+      case 'Sözel': return 'bg-gradient-to-r from-green-500 to-emerald-500';
+      default: return 'bg-gradient-to-r from-gray-500 to-gray-600';
     }
+  };
+
+  const getProgressColor = (progress) => {
+    if (progress >= 80) return 'bg-gradient-to-r from-green-500 to-emerald-500';
+    if (progress >= 50) return 'bg-gradient-to-r from-yellow-500 to-orange-500';
+    return 'bg-gradient-to-r from-red-500 to-pink-500';
   };
 
   if (loading) {
