@@ -1,0 +1,138 @@
+from pydantic import BaseModel, Field
+from typing import List, Optional
+from datetime import datetime
+import uuid
+
+# Auth Models
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+class User(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    username: str
+    hashed_password: str
+    ad_soyad: str
+    rol: str = "coach"  # coach or admin
+
+# Ders (Subject) Models
+class Ders(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    ad: str
+    bolum: Optional[str] = None  # Sayısal, Eşit Ağırlık, Sözel or None for TYT
+    sinav_tipi: str  # TYT or AYT
+    sira: int = 0
+
+class DersCreate(BaseModel):
+    ad: str
+    bolum: Optional[str] = None
+    sinav_tipi: str
+    sira: int = 0
+
+# Konu (Topic) Models
+class Konu(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    ders_id: str
+    ad: str
+    bolum: Optional[str] = None
+    sinav_tipi: str
+    sira: int = 0
+
+class KonuCreate(BaseModel):
+    ders_id: str
+    ad: str
+    bolum: Optional[str] = None
+    sinav_tipi: str
+    sira: int = 0
+
+# Görev (Task) Models
+class Gorev(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    tarih: str
+    aciklama: str
+    tamamlandi: bool = False
+    tamamlanma_tarihi: Optional[str] = None
+
+class GorevCreate(BaseModel):
+    tarih: str
+    aciklama: str
+
+class GorevUpdate(BaseModel):
+    tamamlandi: bool
+    tamamlanma_tarihi: Optional[str] = None
+
+# Deneme Sonucu (Exam Result) Models
+class DenemeSonucu(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    tarih: str
+    sinav_tipi: str  # TYT or AYT
+    ders_adi: str
+    dogru: int
+    yanlis: int
+    net: float
+    notlar: Optional[str] = None
+
+class DenemeSonucuCreate(BaseModel):
+    tarih: str
+    sinav_tipi: str
+    ders_adi: str
+    dogru: int
+    yanlis: int
+    notlar: Optional[str] = None
+
+# Öğrenci Konu İlerlemesi
+class OgrenciKonu(BaseModel):
+    konu_id: str
+    konu_adi: str
+    tamamlandi: bool = False
+    tamamlanma_tarihi: Optional[str] = None
+
+# Öğrenci (Student) Models
+class Ogrenci(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    ad_soyad: str
+    bolum: str  # Sayısal, Eşit Ağırlık, Sözel
+    telefon: Optional[str] = None
+    email: Optional[str] = None
+    kayit_tarihi: str = Field(default_factory=lambda: datetime.now().isoformat())
+    tyt_konular: List[OgrenciKonu] = []
+    ayt_konular: List[OgrenciKonu] = []
+    gorevler: List[Gorev] = []
+    deneme_sonuclari: List[DenemeSonucu] = []
+    toplam_calisma_saati: float = 0
+    guclu_yonler: List[str] = []
+    zayif_yonler: List[str] = []
+    motivasyon_mesaji: str = ""
+
+class OgrenciCreate(BaseModel):
+    ad_soyad: str
+    bolum: str
+    telefon: Optional[str] = None
+    email: Optional[str] = None
+
+class OgrenciUpdate(BaseModel):
+    ad_soyad: Optional[str] = None
+    bolum: Optional[str] = None
+    telefon: Optional[str] = None
+    email: Optional[str] = None
+    toplam_calisma_saati: Optional[float] = None
+    guclu_yonler: Optional[List[str]] = None
+    zayif_yonler: Optional[List[str]] = None
+    motivasyon_mesaji: Optional[str] = None
+
+# Konu İlerleme Güncelleme
+class KonuIlerlemeUpdate(BaseModel):
+    konu_id: str
+    tamamlandi: bool
+    tamamlanma_tarihi: Optional[str] = None
+
+# Dashboard Stats
+class DashboardStats(BaseModel):
+    toplam_ogrenci: int
+    aktif_gorev: int
+    tamamlanan_gorev: int
+    ortalama_net: float
