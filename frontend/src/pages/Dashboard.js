@@ -185,7 +185,7 @@ const Dashboard = () => {
             </Select>
           </div>
 
-          <Button onClick={() => navigate('/ogrenci/yeni')} data-testid="add-student-button">
+          <Button onClick={() => navigate('/ogrenci/yeni')} className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-lg" data-testid="add-student-button">
             <Plus className="w-4 h-4 mr-2" />
             Yeni Öğrenci Ekle
           </Button>
