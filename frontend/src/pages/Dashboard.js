@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import { Badge } from '../components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Progress } from '../components/ui/progress';
-import { LogOut, Plus, Users, CheckCircle, TrendingUp } from 'lucide-react';
+import { LogOut, Plus, Users, CheckCircle, TrendingUp, Settings, BarChart3, Sparkles } from 'lucide-react';
 
 const Dashboard = () => {
   const [ogrenciler, setOgrenciler] = useState([]);
