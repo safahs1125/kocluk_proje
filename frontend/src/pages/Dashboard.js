@@ -1,0 +1,239 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ogrenciAPI, dashboardAPI } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { Button } from '../components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
+import { Badge } from '../components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { Progress } from '../components/ui/progress';
+import { LogOut, Plus, Users, CheckCircle, TrendingUp } from 'lucide-react';
+
+const Dashboard = () => {
+  const [ogrenciler, setOgrenciler] = useState([]);
+  const [filteredOgrenciler, setFilteredOgrenciler] = useState([]);
+  const [stats, setStats] = useState(null);
+  const [filterBolum, setFilterBolum] = useState('all');
+  const [loading, setLoading] = useState(true);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    if (filterBolum === 'all') {
+      setFilteredOgrenciler(ogrenciler);
+    } else {
+      setFilteredOgrenciler(ogrenciler.filter(o => o.bolum === filterBolum));
+    }
+  }, [filterBolum, ogrenciler]);
+
+  const fetchData = async () => {
+    try {
+      const [ogrencilerRes, statsRes] = await Promise.all([
+        ogrenciAPI.getAll(),
+        dashboardAPI.getStats()
+      ]);
+      
+      setOgrenciler(ogrencilerRes.data);
+      setFilteredOgrenciler(ogrencilerRes.data);
+      setStats(statsRes.data);
+    } catch (error) {
+      console.error('Veri yükleme hatası:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const calculateProgress = (ogrenci) => {
+    const totalTopics = ogrenci.tyt_konular.length + ogrenci.ayt_konular.length;
+    const completedTopics = [...ogrenci.tyt_konular, ...ogrenci.ayt_konular].filter(k => k.tamamlandi).length;
+    return totalTopics > 0 ? Math.round((completedTopics / totalTopics) * 100) : 0;
+  };
+
+  const calculateAverageNet = (ogrenci) => {
+    if (!ogrenci.deneme_sonuclari || ogrenci.deneme_sonuclari.length === 0) return 0;
+    const totalNet = ogrenci.deneme_sonuclari.reduce((sum, s) => sum + s.net, 0);
+    return (totalNet / ogrenci.deneme_sonuclari.length).toFixed(2);
+  };
+
+  const getBolumColor = (bolum) => {
+    switch (bolum) {
+      case 'Sayısal': return 'bg-blue-500';
+      case 'Eşit Ağırlık': return 'bg-purple-500';
+      case 'Sözel': return 'bg-green-500';
+      default: return 'bg-gray-500';
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Yükleniyor...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex justify-between items-center">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">TYT/AYT Öğrenci Takip Sistemi</h1>
+              <p className="text-sm text-gray-500">Hoş geldiniz, {user?.ad_soyad}</p>
+            </div>
+            <Button variant="outline" onClick={logout} data-testid="logout-button">
+              <LogOut className="w-4 h-4 mr-2" />
+              Çıkış Yap
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Stats Cards */}
+        {stats && (
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <Card data-testid="stats-total-students">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Toplam Öğrenci</CardTitle>
+                <Users className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{stats.toplam_ogrenci}</div>
+              </CardContent>
+            </Card>
+
+            <Card data-testid="stats-active-tasks">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Aktif Görevler</CardTitle>
+                <TrendingUp className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{stats.aktif_gorev}</div>
+              </CardContent>
+            </Card>
+
+            <Card data-testid="stats-completed-tasks">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Tamamlanan Görevler</CardTitle>
+                <CheckCircle className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{stats.tamamlanan_gorev}</div>
+              </CardContent>
+            </Card>
+
+            <Card data-testid="stats-average-net">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Ortalama Net</CardTitle>
+                <TrendingUp className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{stats.ortalama_net}</div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Filters and Add Button */}
+        <div className="flex justify-between items-center mb-6">
+          <div className="flex items-center gap-4">
+            <Select value={filterBolum} onValueChange={setFilterBolum}>
+              <SelectTrigger className="w-[200px]" data-testid="filter-department">
+                <SelectValue placeholder="Bölüm Filtrele" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tüm Bölümler</SelectItem>
+                <SelectItem value="Sayısal">Sayısal</SelectItem>
+                <SelectItem value="Eşit Ağırlık">Eşit Ağırlık</SelectItem>
+                <SelectItem value="Sözel">Sözel</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <Button onClick={() => navigate('/ogrenci/yeni')} data-testid="add-student-button">
+            <Plus className="w-4 h-4 mr-2" />
+            Yeni Öğrenci Ekle
+          </Button>
+        </div>
+
+        {/* Students Grid */}
+        {filteredOgrenciler.length === 0 ? (
+          <Card>
+            <CardContent className="flex flex-col items-center justify-center py-12">
+              <Users className="w-16 h-16 text-gray-300 mb-4" />
+              <p className="text-gray-500">Henüz öğrenci eklenmemiş</p>
+              <Button className="mt-4" onClick={() => navigate('/ogrenci/yeni')}>
+                İlk Öğrenciyi Ekle
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredOgrenciler.map((ogrenci) => (
+              <Card 
+                key={ogrenci.id} 
+                className="hover:shadow-lg transition-shadow cursor-pointer"
+                onClick={() => navigate(`/ogrenci/${ogrenci.id}`)}
+                data-testid={`student-card-${ogrenci.id}`}
+              >
+                <CardHeader>
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <CardTitle className="text-lg">{ogrenci.ad_soyad}</CardTitle>
+                      <CardDescription>{ogrenci.email || 'Email yok'}</CardDescription>
+                    </div>
+                    <Badge className={getBolumColor(ogrenci.bolum)}>
+                      {ogrenci.bolum}
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <div className="flex justify-between text-sm mb-2">
+                      <span className="text-gray-600">Konu İlerlemesi</span>
+                      <span className="font-semibold">{calculateProgress(ogrenci)}%</span>
+                    </div>
+                    <Progress value={calculateProgress(ogrenci)} className="h-2" />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <p className="text-gray-600">Ortalama Net</p>
+                      <p className="text-lg font-semibold text-blue-600">
+                        {calculateAverageNet(ogrenci)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-gray-600">Deneme Sayısı</p>
+                      <p className="text-lg font-semibold text-purple-600">
+                        {ogrenci.deneme_sonuclari?.length || 0}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t">
+                    <div className="flex justify-between text-xs text-gray-500">
+                      <span>Aktif Görev: {ogrenci.gorevler?.filter(g => !g.tamamlandi).length || 0}</span>
+                      <span>Çalışma: {ogrenci.toplam_calisma_saati || 0} saat</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Dashboard;
