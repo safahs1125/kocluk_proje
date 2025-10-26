@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ogrenciAPI, gorevAPI, denemeSonucuAPI } from '../services/api';
+import { ogrenciAPI, gorevAPI, denemeSonucuAPI, dersAPI, konuAPI } from '../services/api';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Progress } from '../components/ui/progress';
 import { Badge } from '../components/ui/badge';
 import { Checkbox } from '../components/ui/checkbox';
-import { ArrowLeft, Plus, FileText, Trash2 } from 'lucide-react';
+import { ArrowLeft, Plus, FileText, Trash2, Sparkles } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import jsPDF from 'jspdf';
+import AIAnalysis from '../components/AIAnalysis';
 
 const StudentDetail = () => {
   const { id } = useParams();
