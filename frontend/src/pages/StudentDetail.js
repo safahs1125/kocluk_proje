@@ -355,70 +355,192 @@ const StudentDetail = () => {
 
           {/* Konular Tab */}
           <TabsContent value="konular">
-            <div className="grid grid-cols-2 gap-6">
-              {/* TYT Konular */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>TYT Konuları</CardTitle>
-                  <CardDescription>
-                    {ogrenci.tyt_konular.filter(k => k.tamamlandi).length} / {ogrenci.tyt_konular.length} konu tamamlandı
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-2 max-h-[600px] overflow-y-auto">
-                  {ogrenci.tyt_konular.map((konu) => (
-                    <div 
-                      key={konu.konu_id} 
-                      className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded"
-                      data-testid={`tyt-topic-${konu.konu_id}`}
-                    >
-                      <Checkbox
-                        checked={konu.tamamlandi}
-                        onCheckedChange={() => handleKonuToggle(konu.konu_id, true, konu.tamamlandi)}
-                      />
-                      <span className={konu.tamamlandi ? 'line-through text-gray-400' : ''}>
-                        {konu.konu_adi}
-                      </span>
-                      {konu.tamamlanma_tarihi && (
-                        <span className="text-xs text-gray-400 ml-auto">
-                          {konu.tamamlanma_tarihi}
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
+            <div className="space-y-6">
+              {/* TYT Dersleri */}
+              {dersler
+                .filter(ders => ders.sinav_tipi === 'TYT')
+                .sort((a, b) => a.sira - b.sira)
+                .map((ders) => {
+                  const dersKonulari = konularByDers[ders.id] || [];
+                  const ogrenciKonulari = ogrenci.tyt_konular.filter(ok => 
+                    dersKonulari.some(dk => dk.id === ok.konu_id)
+                  );
+                  const completedCount = ogrenciKonulari.filter(k => k.tamamlandi).length;
+                  const totalCount = ogrenciKonulari.length;
+                  const progressPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
-              {/* AYT Konular */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>AYT Konuları ({ogrenci.bolum})</CardTitle>
-                  <CardDescription>
-                    {ogrenci.ayt_konular.filter(k => k.tamamlandi).length} / {ogrenci.ayt_konular.length} konu tamamlandı
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-2 max-h-[600px] overflow-y-auto">
-                  {ogrenci.ayt_konular.map((konu) => (
-                    <div 
-                      key={konu.konu_id} 
-                      className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded"
-                      data-testid={`ayt-topic-${konu.konu_id}`}
-                    >
-                      <Checkbox
-                        checked={konu.tamamlandi}
-                        onCheckedChange={() => handleKonuToggle(konu.konu_id, false, konu.tamamlandi)}
-                      />
-                      <span className={konu.tamamlandi ? 'line-through text-gray-400' : ''}>
-                        {konu.konu_adi}
-                      </span>
-                      {konu.tamamlanma_tarihi && (
-                        <span className="text-xs text-gray-400 ml-auto">
-                          {konu.tamamlanma_tarihi}
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
+                  return (
+                    <Card key={ders.id} className="shadow-lg border-2 border-blue-200">
+                      <CardHeader className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white">
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <CardTitle className="text-xl flex items-center gap-2">
+                              📚 {ders.ad}
+                              <Badge className="bg-white text-blue-600 ml-2">TYT</Badge>
+                            </CardTitle>
+                            <CardDescription className="text-blue-100 mt-1">
+                              {completedCount} / {totalCount} konu tamamlandı
+                            </CardDescription>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-3xl font-bold">{progressPercent}%</div>
+                            <div className="text-xs text-blue-100">İlerleme</div>
+                          </div>
+                        </div>
+                        <div className="mt-3 h-2 bg-blue-200 rounded-full overflow-hidden">
+                          <div 
+                            className="h-full bg-white rounded-full transition-all"
+                            style={{ width: `${progressPercent}%` }}
+                          />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="p-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                          {dersKonulari.map((konu) => {
+                            const ogrenciKonu = ogrenciKonulari.find(ok => ok.konu_id === konu.id);
+                            if (!ogrenciKonu) return null;
+
+                            return (
+                              <div
+                                key={konu.id}
+                                className="flex items-center gap-3 p-3 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg border border-blue-200 hover:shadow-md transition-all"
+                                data-testid={`tyt-topic-${konu.id}`}
+                              >
+                                <Checkbox
+                                  checked={ogrenciKonu.tamamlandi}
+                                  onCheckedChange={() => handleKonuToggle(konu.id, true, ogrenciKonu.tamamlandi)}
+                                  className="border-2 border-blue-400"
+                                />
+                                <div className="flex-1">
+                                  <span className={`font-medium ${ogrenciKonu.tamamlandi ? 'line-through text-gray-400' : 'text-gray-800'}`}>
+                                    {konu.ad}
+                                  </span>
+                                  {ogrenciKonu.tamamlanma_tarihi && (
+                                    <div className="text-xs text-green-600 mt-1 flex items-center gap-1">
+                                      ✅ {ogrenciKonu.tamamlanma_tarihi}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        {dersKonulari.length === 0 && (
+                          <div className="text-center py-8 text-gray-400">
+                            Bu ders için henüz konu eklenmemiş
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+
+              {/* AYT Dersleri - Sadece öğrencinin bölümüne ait */}
+              {dersler
+                .filter(ders => ders.sinav_tipi === 'AYT' && ders.bolum === ogrenci.bolum)
+                .sort((a, b) => a.sira - b.sira)
+                .map((ders) => {
+                  const dersKonulari = konularByDers[ders.id] || [];
+                  const ogrenciKonulari = ogrenci.ayt_konular.filter(ok => 
+                    dersKonulari.some(dk => dk.id === ok.konu_id)
+                  );
+                  const completedCount = ogrenciKonulari.filter(k => k.tamamlandi).length;
+                  const totalCount = ogrenciKonulari.length;
+                  const progressPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+                  // Bölüme göre renk seçimi
+                  const getBolumGradient = () => {
+                    switch(ogrenci.bolum) {
+                      case 'Sayısal': return 'from-blue-600 to-indigo-600';
+                      case 'Eşit Ağırlık': return 'from-purple-600 to-pink-600';
+                      case 'Sözel': return 'from-green-600 to-emerald-600';
+                      default: return 'from-gray-600 to-gray-700';
+                    }
+                  };
+
+                  const getBolumBg = () => {
+                    switch(ogrenci.bolum) {
+                      case 'Sayısal': return 'from-blue-50 to-indigo-50';
+                      case 'Eşit Ağırlık': return 'from-purple-50 to-pink-50';
+                      case 'Sözel': return 'from-green-50 to-emerald-50';
+                      default: return 'from-gray-50 to-gray-100';
+                    }
+                  };
+
+                  const getBolumBorder = () => {
+                    switch(ogrenci.bolum) {
+                      case 'Sayısal': return 'border-blue-200';
+                      case 'Eşit Ağırlık': return 'border-purple-200';
+                      case 'Sözel': return 'border-green-200';
+                      default: return 'border-gray-200';
+                    }
+                  };
+
+                  return (
+                    <Card key={ders.id} className={`shadow-lg border-2 ${getBolumBorder()}`}>
+                      <CardHeader className={`bg-gradient-to-r ${getBolumGradient()} text-white`}>
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <CardTitle className="text-xl flex items-center gap-2">
+                              📖 {ders.ad}
+                              <Badge className="bg-white text-purple-600 ml-2">AYT - {ogrenci.bolum}</Badge>
+                            </CardTitle>
+                            <CardDescription className="text-white opacity-90 mt-1">
+                              {completedCount} / {totalCount} konu tamamlandı
+                            </CardDescription>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-3xl font-bold">{progressPercent}%</div>
+                            <div className="text-xs opacity-90">İlerleme</div>
+                          </div>
+                        </div>
+                        <div className="mt-3 h-2 bg-white bg-opacity-30 rounded-full overflow-hidden">
+                          <div 
+                            className="h-full bg-white rounded-full transition-all"
+                            style={{ width: `${progressPercent}%` }}
+                          />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="p-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                          {dersKonulari.map((konu) => {
+                            const ogrenciKonu = ogrenciKonulari.find(ok => ok.konu_id === konu.id);
+                            if (!ogrenciKonu) return null;
+
+                            return (
+                              <div
+                                key={konu.id}
+                                className={`flex items-center gap-3 p-3 bg-gradient-to-r ${getBolumBg()} rounded-lg border ${getBolumBorder()} hover:shadow-md transition-all`}
+                                data-testid={`ayt-topic-${konu.id}`}
+                              >
+                                <Checkbox
+                                  checked={ogrenciKonu.tamamlandi}
+                                  onCheckedChange={() => handleKonuToggle(konu.id, false, ogrenciKonu.tamamlandi)}
+                                  className="border-2"
+                                />
+                                <div className="flex-1">
+                                  <span className={`font-medium ${ogrenciKonu.tamamlandi ? 'line-through text-gray-400' : 'text-gray-800'}`}>
+                                    {konu.ad}
+                                  </span>
+                                  {ogrenciKonu.tamamlanma_tarihi && (
+                                    <div className="text-xs text-green-600 mt-1 flex items-center gap-1">
+                                      ✅ {ogrenciKonu.tamamlanma_tarihi}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        {dersKonulari.length === 0 && (
+                          <div className="text-center py-8 text-gray-400">
+                            Bu ders için henüz konu eklenmemiş
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
             </div>
           </TabsContent>
 
