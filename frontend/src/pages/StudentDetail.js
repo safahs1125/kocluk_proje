@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ogrenciAPI, gorevAPI, denemeSonucuAPI, dersAPI, konuAPI } from '../services/api';
+import { ogrenciAPI, gorevAPI, denemeSonucuAPI, dersAPI, konuAPI, calismaAPI, examTemplateAPI } from '../services/api';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Progress } from '../components/ui/progress';
 import { Badge } from '../components/ui/badge';
 import { Checkbox } from '../components/ui/checkbox';
-import { ArrowLeft, Plus, FileText, Trash2, Sparkles } from 'lucide-react';
+import { Input } from '../components/ui/input';
+import { ArrowLeft, Plus, FileText, Trash2, Sparkles, Clock, Target, TrendingUp } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import jsPDF from 'jspdf';
 import AIAnalysis from '../components/AIAnalysis';
@@ -18,16 +19,18 @@ const StudentDetail = () => {
   const [ogrenci, setOgrenci] = useState(null);
   const [dersler, setDersler] = useState([]);
   const [konularByDers, setKonularByDers] = useState({});
+  const [son7GunOzeti, setSon7GunOzeti] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showGorevForm, setShowGorevForm] = useState(false);
   const [showSonucForm, setShowSonucForm] = useState(false);
-  const [gorevForm, setGorevForm] = useState({ tarih: '', aciklama: '' });
+  const [showCalismaForm, setShowCalismaForm] = useState(false);
+  const [gorevForm, setGorevForm] = useState({ tarih: '', aciklama: '', sure_dakika: 0 });
+  const [calismaForm, setCalismaForm] = useState({ tarih: new Date().toISOString().split('T')[0], sure_dakika: 0, aciklama: '' });
   const [sonucForm, setSonucForm] = useState({
     tarih: '',
     sinav_tipi: 'TYT',
-    ders_adi: '',
-    dogru: 0,
-    yanlis: 0,
+    dersler: []
+  });
     notlar: ''
   });
 
