@@ -87,4 +87,36 @@ export const dashboardAPI = {
     apiClient.get('/dashboard/stats'),
 };
 
+// Exam Templates API
+export const examTemplateAPI = {
+  getTemplate: (sinavTipi, bolum) => 
+    apiClient.get(`/exam-templates/${sinavTipi}`, { params: { bolum } }),
+};
+
+// Çalışma Kaydı API
+export const calismaAPI = {
+  create: (ogrenciId, data) => 
+    apiClient.post(`/ogrenciler/${ogrenciId}/calisma-kayitlari`, data),
+  getOzet: (ogrenciId, gunSayisi = 7) => 
+    apiClient.get(`/ogrenciler/${ogrenciId}/calisma-ozeti`, { params: { gun_sayisi: gunSayisi } }),
+};
+
+// Hedef API
+export const hedefAPI = {
+  create: (ogrenciId, data) => 
+    apiClient.post(`/ogrenciler/${ogrenciId}/hedefler`, data),
+};
+
+// Takvim API
+export const takvimAPI = {
+  getAll: (params) => 
+    apiClient.get('/takvim', { params }),
+  create: (data) => 
+    apiClient.post('/takvim', data),
+  update: (id, data) => 
+    apiClient.put(`/takvim/${id}`, data),
+  delete: (id) => 
+    apiClient.delete(`/takvim/${id}`),
+};
+
 export default apiClient;
