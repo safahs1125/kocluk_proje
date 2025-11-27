@@ -225,13 +225,13 @@ AYT_ESIT_AGIRLIK_KONULAR = {
 
 # AYT Sözel Konuları
 AYT_SOZEL_DERSLER = [
-    {"ad": "Edebiyat", "sinav_tipi": "AYT", "bolum": "Sözel", "sira": 1},
-    {"ad": "Tarih-1", "sinav_tipi": "AYT", "bolum": "Sözel", "sira": 2},
-    {"ad": "Coğrafya-1", "sinav_tipi": "AYT", "bolum": "Sözel", "sira": 3},
-    {"ad": "Tarih-2", "sinav_tipi": "AYT", "bolum": "Sözel", "sira": 4},
-    {"ad": "Coğrafya-2", "sinav_tipi": "AYT", "bolum": "Sözel", "sira": 5},
-    {"ad": "Felsefe", "sinav_tipi": "AYT", "bolum": "Sözel", "sira": 6},
-    {"ad": "Din Kültürü", "sinav_tipi": "AYT", "bolum": "Sözel", "sira": 7},
+    {"ad": "Edebiyat", "sinav_tipi": "AYT", "bolum": "Sözel", "sira": 1, "soru_sayisi": 24},
+    {"ad": "Tarih-1", "sinav_tipi": "AYT", "bolum": "Sözel", "sira": 2, "soru_sayisi": 10},
+    {"ad": "Coğrafya-1", "sinav_tipi": "AYT", "bolum": "Sözel", "sira": 3, "soru_sayisi": 6},
+    {"ad": "Tarih-2", "sinav_tipi": "AYT", "bolum": "Sözel", "sira": 4, "soru_sayisi": 11},
+    {"ad": "Coğrafya-2", "sinav_tipi": "AYT", "bolum": "Sözel", "sira": 5, "soru_sayisi": 11},
+    {"ad": "Felsefe", "sinav_tipi": "AYT", "bolum": "Sözel", "sira": 6, "soru_sayisi": 12},
+    {"ad": "Din Kültürü", "sinav_tipi": "AYT", "bolum": "Sözel", "sira": 7, "soru_sayisi": 6},
 ]
 
 AYT_SOZEL_KONULAR = {
