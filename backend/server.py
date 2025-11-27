@@ -158,6 +158,25 @@ async def get_me(current_user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=404, detail="Kullanıcı bulunamadı")
     return user
 
+@api_router.post("/auth/change-password")
+async def change_password(password_data: PasswordChange, current_user: dict = Depends(get_current_user)):
+    user = await db.users.find_one({"username": current_user["sub"]})
+    if not user:
+        raise HTTPException(status_code=404, detail="Kullanıcı bulunamadı")
+    
+    # Verify old password
+    if not verify_password(password_data.old_password, user["hashed_password"]):
+        raise HTTPException(status_code=400, detail="Mevcut şifre hatalı")
+    
+    # Update password
+    new_hashed_password = get_password_hash(password_data.new_password)
+    await db.users.update_one(
+        {"username": current_user["sub"]},
+        {"$set": {"hashed_password": new_hashed_password}}
+    )
+    
+    return {"message": "Şifre başarıyla değiştirildi"}
+
 # ==================== DERS ROUTES ====================
 
 @api_router.get("/dersler", response_model=List[Ders])
