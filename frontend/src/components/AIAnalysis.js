@@ -9,14 +9,27 @@ const AIAnalysis = ({ ogrenci }) => {
   const completedTopics = [...ogrenci.tyt_konular, ...ogrenci.ayt_konular].filter(k => k.tamamlandi).length;
   const progress = Math.round((completedTopics / totalTopics) * 100);
 
-  // Calculate average net by subject
+  // Calculate average net by subject - YENİ YAPI
   const netBySubject = {};
   ogrenci.deneme_sonuclari?.forEach(sonuc => {
-    if (!netBySubject[sonuc.ders_adi]) {
-      netBySubject[sonuc.ders_adi] = { total: 0, count: 0 };
+    // Yeni yapı: dersler array'i var
+    if (sonuc.dersler && Array.isArray(sonuc.dersler)) {
+      sonuc.dersler.forEach(ders => {
+        if (!netBySubject[ders.ders_adi]) {
+          netBySubject[ders.ders_adi] = { total: 0, count: 0 };
+        }
+        netBySubject[ders.ders_adi].total += ders.net || 0;
+        netBySubject[ders.ders_adi].count += 1;
+      });
     }
-    netBySubject[sonuc.ders_adi].total += sonuc.net;
-    netBySubject[sonuc.ders_adi].count += 1;
+    // Geriye dönük uyumluluk: eski yapı
+    else if (sonuc.ders_adi && sonuc.net !== undefined) {
+      if (!netBySubject[sonuc.ders_adi]) {
+        netBySubject[sonuc.ders_adi] = { total: 0, count: 0 };
+      }
+      netBySubject[sonuc.ders_adi].total += sonuc.net;
+      netBySubject[sonuc.ders_adi].count += 1;
+    }
   });
 
   const averages = Object.entries(netBySubject).map(([ders, data]) => ({
