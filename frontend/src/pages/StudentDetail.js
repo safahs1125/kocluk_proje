@@ -745,54 +745,57 @@ const StudentDetail = () => {
                 )}
 
                 <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b">
-                        <th className="text-left p-2">Tarih</th>
-                        <th className="text-left p-2">Tip</th>
-                        <th className="text-left p-2">Ders</th>
-                        <th className="text-center p-2">Doğru</th>
-                        <th className="text-center p-2">Yanlış</th>
-                        <th className="text-center p-2">Net</th>
-                        <th className="text-left p-2">Notlar</th>
-                        <th className="text-center p-2">İşlem</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {ogrenci.deneme_sonuclari && ogrenci.deneme_sonuclari.length > 0 ? (
-                        ogrenci.deneme_sonuclari.map((sonuc) => (
-                          <tr key={sonuc.id} className="border-b hover:bg-gray-50" data-testid={`exam-result-${sonuc.id}`}>
-                            <td className="p-2">{sonuc.tarih}</td>
-                            <td className="p-2">
-                              <Badge variant={sonuc.sinav_tipi === 'TYT' ? 'default' : 'secondary'}>
+                  <div className="space-y-4">
+                    {ogrenci.deneme_sonuclari && ogrenci.deneme_sonuclari.length > 0 ? (
+                      ogrenci.deneme_sonuclari.map((sonuc) => (
+                        <div key={sonuc.id} className="border-2 rounded-lg p-4 bg-gradient-to-r from-blue-50 to-purple-50" data-testid={`exam-result-${sonuc.id}`}>
+                          {/* Deneme Başlığı */}
+                          <div className="flex justify-between items-center mb-3 pb-2 border-b">
+                            <div className="flex items-center gap-3">
+                              <Badge className={sonuc.sinav_tipi === 'TYT' ? 'bg-blue-600' : 'bg-purple-600'}>
                                 {sonuc.sinav_tipi}
                               </Badge>
-                            </td>
-                            <td className="p-2">{sonuc.ders_adi}</td>
-                            <td className="text-center p-2 text-green-600 font-semibold">{sonuc.dogru}</td>
-                            <td className="text-center p-2 text-red-600 font-semibold">{sonuc.yanlis}</td>
-                            <td className="text-center p-2 text-blue-600 font-bold">{sonuc.net.toFixed(2)}</td>
-                            <td className="p-2 text-sm text-gray-600">{sonuc.notlar || '-'}</td>
-                            <td className="text-center p-2">
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleDeleteSonuc(sonuc.id)}
-                              >
-                                <Trash2 className="w-4 h-4 text-red-500" />
-                              </Button>
-                            </td>
-                          </tr>
-                        ))
-                      ) : (
-                        <tr>
-                          <td colSpan="8" className="text-center text-gray-500 py-8">
-                            Henüz deneme sonucu eklenmemiş
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
+                              <span className="font-semibold text-gray-700">📅 {sonuc.tarih}</span>
+                              {sonuc.notlar && (
+                                <span className="text-sm text-gray-500">💬 {sonuc.notlar}</span>
+                              )}
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDeleteSonuc(sonuc.id)}
+                              className="text-red-500 hover:bg-red-50"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+
+                          {/* Dersler */}
+                          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                            {sonuc.dersler && sonuc.dersler.map((ders, idx) => (
+                              <div key={idx} className="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
+                                <div className="font-medium text-gray-800 mb-2">{ders.ders_adi}</div>
+                                <div className="text-xs text-gray-500 mb-2">Soru: {ders.soru_sayisi}</div>
+                                <div className="flex justify-between text-sm">
+                                  <span className="text-green-600">✓ {ders.dogru}</span>
+                                  <span className="text-red-600">✗ {ders.yanlis}</span>
+                                </div>
+                                <div className="mt-2 pt-2 border-t">
+                                  <span className="text-lg font-bold text-blue-600">
+                                    {ders.net.toFixed(2)} net
+                                  </span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="text-center text-gray-500 py-8">
+                        Henüz deneme sonucu eklenmemiş
+                      </div>
+                    )}
+                  </div>
                 </div>
               </CardContent>
             </Card>
