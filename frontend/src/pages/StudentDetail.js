@@ -40,13 +40,15 @@ const StudentDetail = () => {
 
   const fetchData = async () => {
     try {
-      const [ogrenciRes, derslerRes] = await Promise.all([
+      const [ogrenciRes, derslerRes, ozetRes] = await Promise.all([
         ogrenciAPI.getById(id),
-        dersAPI.getAll()
+        dersAPI.getAll(),
+        calismaAPI.getOzet(id, 7)
       ]);
       
       setOgrenci(ogrenciRes.data);
       setDersler(derslerRes.data);
+      setSon7GunOzeti(ozetRes.data);
       
       // Group konular by ders
       const grouped = {};
