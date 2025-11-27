@@ -13,8 +13,9 @@ from models import (
     Ders, DersCreate, Konu, KonuCreate,
     Ogrenci, OgrenciCreate, OgrenciUpdate, OgrenciKonu,
     Gorev, GorevCreate, GorevUpdate,
-    DenemeSonucu, DenemeSonucuCreate,
-    KonuIlerlemeUpdate, DashboardStats
+    DenemeSonucu, DenemeSonucuCreate, DersDenemeSonucu,
+    KonuIlerlemeUpdate, DashboardStats,
+    PasswordChange, TakvimNotu, TakvimNotuCreate
 )
 from auth import create_access_token, get_current_user, get_password_hash, verify_password
 from predefined_data import (
