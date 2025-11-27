@@ -484,7 +484,7 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
     aktif_gorev = 0
     tamamlanan_gorev = 0
     total_net = 0
-    total_exams = 0
+    total_exam_count = 0
     
     for ogrenci in ogrenciler:
         for gorev in ogrenci.get("gorevler", []):
@@ -494,10 +494,17 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
                 aktif_gorev += 1
         
         for sonuc in ogrenci.get("deneme_sonuclari", []):
-            total_net += sonuc.get("net", 0)
-            total_exams += 1
+            # Çoklu ders yapısı
+            if "dersler" in sonuc:
+                for ders in sonuc["dersler"]:
+                    total_net += ders.get("net", 0)
+                    total_exam_count += 1
+            # Eski tek ders yapısı (geriye dönük uyumluluk)
+            elif "net" in sonuc:
+                total_net += sonuc.get("net", 0)
+                total_exam_count += 1
     
-    ortalama_net = total_net / total_exams if total_exams > 0 else 0
+    ortalama_net = total_net / total_exam_count if total_exam_count > 0 else 0
     
     return DashboardStats(
         toplam_ogrenci=toplam_ogrenci,
@@ -505,6 +512,54 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
         tamamlanan_gorev=tamamlanan_gorev,
         ortalama_net=round(ortalama_net, 2)
     )
+
+# ==================== TAKVİM ROUTES ====================
+
+@api_router.get("/takvim")
+async def get_takvim_notlari(
+    baslangic: Optional[str] = None,
+    bitis: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    query = {}
+    if baslangic and bitis:
+        query["tarih"] = {"$gte": baslangic, "$lte": bitis}
+    
+    notlar = await db.takvim_notlari.find(query, {"_id": 0}).to_list(1000)
+    return notlar
+
+@api_router.post("/takvim", response_model=TakvimNotu)
+async def create_takvim_notu(
+    not_data: TakvimNotuCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    new_not = TakvimNotu(**not_data.model_dump())
+    await db.takvim_notlari.insert_one(new_not.model_dump())
+    return new_not
+
+@api_router.put("/takvim/{not_id}")
+async def update_takvim_notu(
+    not_id: str,
+    not_data: TakvimNotuCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    result = await db.takvim_notlari.update_one(
+        {"id": not_id},
+        {"$set": not_data.model_dump()}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Not bulunamadı")
+    return {"message": "Not güncellendi"}
+
+@api_router.delete("/takvim/{not_id}")
+async def delete_takvim_notu(
+    not_id: str,
+    current_user: dict = Depends(get_current_user)
+):
+    result = await db.takvim_notlari.delete_one({"id": not_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Not bulunamadı")
+    return {"message": "Not silindi"}
 
 # ==================== ROOT ROUTE ====================
 
