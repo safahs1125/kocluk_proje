@@ -573,6 +573,135 @@ async def delete_takvim_notu(
         raise HTTPException(status_code=404, detail="Not bulunamadı")
     return {"message": "Not silindi"}
 
+# ==================== EXAM TEMPLATES ROUTE ====================
+
+@api_router.get("/exam-templates/{sinav_tipi}")
+async def get_exam_templates(
+    sinav_tipi: str,
+    bolum: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """Sınav şablonunu döndürür - TYT/AYT için otomatik ders listesi"""
+    query = {"sinav_tipi": sinav_tipi}
+    if bolum:
+        query["bolum"] = bolum
+    else:
+        # TYT için bolum None olmalı
+        query["bolum"] = None
+    
+    dersler = await db.dersler.find(query, {"_id": 0}).sort("sira", 1).to_list(100)
+    
+    # Sadece ad ve soru_sayisi döndür
+    template = [{"ad": d["ad"], "soru": d.get("soru_sayisi", 0)} for d in dersler]
+    
+    return template
+
+# ==================== ÇALIŞMA KAYDI ROUTES ====================
+
+@api_router.post("/ogrenciler/{ogrenci_id}/calisma-kayitlari", response_model=CalismaKaydi)
+async def create_calisma_kaydi(
+    ogrenci_id: str,
+    kayit: CalismaKaydiCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    ogrenci = await db.ogrenciler.find_one({"id": ogrenci_id})
+    if not ogrenci:
+        raise HTTPException(status_code=404, detail="Öğrenci bulunamadı")
+    
+    new_kayit = CalismaKaydi(**kayit.model_dump())
+    
+    # Toplam çalışma saatini güncelle
+    toplam_sure = ogrenci.get("toplam_calisma_saati", 0) + (kayit.sure_dakika / 60.0)
+    
+    await db.ogrenciler.update_one(
+        {"id": ogrenci_id},
+        {
+            "$push": {"calisma_kayitlari": new_kayit.model_dump()},
+            "$set": {"toplam_calisma_saati": round(toplam_sure, 2)}
+        }
+    )
+    
+    return new_kayit
+
+@api_router.get("/ogrenciler/{ogrenci_id}/calisma-ozeti")
+async def get_calisma_ozeti(
+    ogrenci_id: str,
+    gun_sayisi: int = 7,
+    current_user: dict = Depends(get_current_user)
+):
+    """Son N günün çalışma özeti"""
+    from datetime import datetime, timedelta
+    
+    ogrenci = await db.ogrenciler.find_one({"id": ogrenci_id}, {"_id": 0})
+    if not ogrenci:
+        raise HTTPException(status_code=404, detail="Öğrenci bulunamadı")
+    
+    today = datetime.now().date()
+    start_date = today - timedelta(days=gun_sayisi - 1)
+    
+    # Son N gün içindeki çalışma kayıtları
+    calisma_kayitlari = ogrenci.get("calisma_kayitlari", [])
+    filtered_kayitlar = [
+        k for k in calisma_kayitlari
+        if datetime.fromisoformat(k["tarih"]).date() >= start_date
+    ]
+    
+    toplam_sure = sum(k["sure_dakika"] for k in filtered_kayitlar)
+    
+    # Tamamlanan görevler
+    gorevler = ogrenci.get("gorevler", [])
+    tamamlanan = [
+        g for g in gorevler
+        if g.get("tamamlandi") and g.get("tamamlanma_tarihi") and
+        datetime.fromisoformat(g["tamamlanma_tarihi"]).date() >= start_date
+    ]
+    
+    # Denemeler
+    denemeler = ogrenci.get("deneme_sonuclari", [])
+    son_denemeler = [
+        d for d in denemeler
+        if datetime.fromisoformat(d["tarih"]).date() >= start_date
+    ]
+    
+    # Ortalama net hesapla
+    total_net = 0
+    ders_sayisi = 0
+    for deneme in son_denemeler:
+        if "dersler" in deneme:
+            for ders in deneme["dersler"]:
+                total_net += ders.get("net", 0)
+                ders_sayisi += 1
+    
+    ortalama_net = round(total_net / ders_sayisi, 2) if ders_sayisi > 0 else 0
+    
+    return {
+        "gun_sayisi": gun_sayisi,
+        "toplam_calisma_dakika": toplam_sure,
+        "tamamlanan_gorev": len(tamamlanan),
+        "deneme_sayisi": len(son_denemeler),
+        "ortalama_net": ortalama_net
+    }
+
+# ==================== HEDEF ROUTES ====================
+
+@api_router.post("/ogrenciler/{ogrenci_id}/hedefler", response_model=Hedef)
+async def create_hedef(
+    ogrenci_id: str,
+    hedef: HedefCreate,
+    current_user: dict = Depends(get_current_user)
+):
+    ogrenci = await db.ogrenciler.find_one({"id": ogrenci_id})
+    if not ogrenci:
+        raise HTTPException(status_code=404, detail="Öğrenci bulunamadı")
+    
+    new_hedef = Hedef(**hedef.model_dump())
+    await db.ogrenciler.update_one(
+        {"id": ogrenci_id},
+        {"$push": {"hedefler": new_hedef.model_dump()}}
+    )
+    
+    return new_hedef
+
 # ==================== ROOT ROUTE ====================
 
 @api_router.get("/")
