@@ -76,9 +76,6 @@ const Login = () => {
             >
               {loading ? 'Giriş yapılıyor...' : 'Giriş Yap'}
             </Button>
-            <p className="text-xs text-center text-gray-500 mt-4">
-              Varsayılan: admin / admin123
-            </p>
           </form>
         </CardContent>
       </Card>
