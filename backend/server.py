@@ -15,7 +15,8 @@ from models import (
     Gorev, GorevCreate, GorevUpdate,
     DenemeSonucu, DenemeSonucuCreate, DersDenemeSonucu, DersDenemeSonucuCreate,
     KonuIlerlemeUpdate, DashboardStats,
-    PasswordChange, TakvimNotu, TakvimNotuCreate
+    PasswordChange, TakvimNotu, TakvimNotuCreate,
+    CalismaKaydi, CalismaKaydiCreate, Hedef, HedefCreate
 )
 from auth import create_access_token, get_current_user, get_password_hash, verify_password
 from predefined_data import (
