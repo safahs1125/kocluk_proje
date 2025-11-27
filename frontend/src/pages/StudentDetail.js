@@ -29,8 +29,7 @@ const StudentDetail = () => {
   const [sonucForm, setSonucForm] = useState({
     tarih: '',
     sinav_tipi: 'TYT',
-    dersler: []
-  });
+    dersler: [],
     notlar: ''
   });
 
