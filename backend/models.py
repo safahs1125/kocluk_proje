@@ -26,12 +26,14 @@ class Ders(BaseModel):
     bolum: Optional[str] = None  # Sayısal, Eşit Ağırlık, Sözel or None for TYT
     sinav_tipi: str  # TYT or AYT
     sira: int = 0
+    soru_sayisi: int = 0  # Sınav soru sayısı
 
 class DersCreate(BaseModel):
     ad: str
     bolum: Optional[str] = None
     sinav_tipi: str
     sira: int = 0
+    soru_sayisi: int = 0
 
 # Konu (Topic) Models
 class Konu(BaseModel):
