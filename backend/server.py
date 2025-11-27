@@ -13,7 +13,7 @@ from models import (
     Ders, DersCreate, Konu, KonuCreate,
     Ogrenci, OgrenciCreate, OgrenciUpdate, OgrenciKonu,
     Gorev, GorevCreate, GorevUpdate,
-    DenemeSonucu, DenemeSonucuCreate, DersDenemeSonucu,
+    DenemeSonucu, DenemeSonucuCreate, DersDenemeSonucu, DersDenemeSonucuCreate,
     KonuIlerlemeUpdate, DashboardStats,
     PasswordChange, TakvimNotu, TakvimNotuCreate
 )
