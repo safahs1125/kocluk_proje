@@ -333,12 +333,18 @@ async def update_tyt_konu_ilerleme(
         raise HTTPException(status_code=404, detail="Öğrenci bulunamadı")
     
     # Update the specific topic
+    update_fields = {
+        "tyt_konular.$.durum": ilerleme.durum,
+        "tyt_konular.$.tamamlandi": ilerleme.tamamlandi,
+        "tyt_konular.$.tamamlanma_tarihi": ilerleme.tamamlanma_tarihi
+    }
+    
+    if ilerleme.notlar is not None:
+        update_fields["tyt_konular.$.notlar"] = ilerleme.notlar
+    
     await db.ogrenciler.update_one(
         {"id": ogrenci_id, "tyt_konular.konu_id": konu_id},
-        {"$set": {
-            "tyt_konular.$.tamamlandi": ilerleme.tamamlandi,
-            "tyt_konular.$.tamamlanma_tarihi": ilerleme.tamamlanma_tarihi
-        }}
+        {"$set": update_fields}
     )
     
     return {"message": "TYT konu ilerlemesi güncellendi"}
@@ -355,9 +361,19 @@ async def update_ayt_konu_ilerleme(
         raise HTTPException(status_code=404, detail="Öğrenci bulunamadı")
     
     # Update the specific topic
+    update_fields = {
+        "ayt_konular.$.durum": ilerleme.durum,
+        "ayt_konular.$.tamamlandi": ilerleme.tamamlandi,
+        "ayt_konular.$.tamamlanma_tarihi": ilerleme.tamamlanma_tarihi
+    }
+    
+    if ilerleme.notlar is not None:
+        update_fields["ayt_konular.$.notlar"] = ilerleme.notlar
+    
     await db.ogrenciler.update_one(
         {"id": ogrenci_id, "ayt_konular.konu_id": konu_id},
-        {"$set": {
+        {"$set": update_fields}
+    )
             "ayt_konular.$.tamamlandi": ilerleme.tamamlandi,
             "ayt_konular.$.tamamlanma_tarihi": ilerleme.tamamlanma_tarihi
         }}
