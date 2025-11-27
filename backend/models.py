@@ -178,6 +178,7 @@ class OgrenciUpdate(BaseModel):
     guclu_yonler: Optional[List[str]] = None
     zayif_yonler: Optional[List[str]] = None
     motivasyon_mesaji: Optional[str] = None
+    koc_notlari: Optional[str] = None  # YENİ
 
 # Konu İlerleme Güncelleme
 class KonuIlerlemeUpdate(BaseModel):
