@@ -395,12 +395,18 @@ async def update_gorev(
     if not ogrenci:
         raise HTTPException(status_code=404, detail="Öğrenci bulunamadı")
     
+    update_fields = {
+        "gorevler.$.tamamlandi": gorev_update.tamamlandi,
+        "gorevler.$.tamamlanma_tarihi": gorev_update.tamamlanma_tarihi
+    }
+    
+    # Tarih değişikliği varsa
+    if gorev_update.tarih:
+        update_fields["gorevler.$.tarih"] = gorev_update.tarih
+    
     await db.ogrenciler.update_one(
         {"id": ogrenci_id, "gorevler.id": gorev_id},
-        {"$set": {
-            "gorevler.$.tamamlandi": gorev_update.tamamlandi,
-            "gorevler.$.tamamlanma_tarihi": gorev_update.tamamlanma_tarihi
-        }}
+        {"$set": update_fields}
     )
     
     return {"message": "Görev güncellendi"}
