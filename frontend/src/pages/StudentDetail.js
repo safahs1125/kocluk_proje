@@ -208,7 +208,7 @@ const StudentDetail = () => {
   const getChartData = () => {
     if (!ogrenci || !ogrenci.deneme_sonuclari) return [];
     
-    // Group by date and exam type
+    // Group by date and exam type - YENİ YAPI
     const dataMap = {};
     ogrenci.deneme_sonuclari.forEach(sonuc => {
       const key = `${sonuc.tarih}-${sonuc.sinav_tipi}`;
@@ -216,19 +216,33 @@ const StudentDetail = () => {
         dataMap[key] = {
           tarih: sonuc.tarih,
           tip: sonuc.sinav_tipi,
-          net: 0,
-          count: 0
+          toplam_net: 0,
+          ders_sayisi: 0
         };
       }
-      dataMap[key].net += sonuc.net;
-      dataMap[key].count += 1;
+      
+      // Yeni yapı: dersler array'i var
+      if (sonuc.dersler && Array.isArray(sonuc.dersler)) {
+        sonuc.dersler.forEach(ders => {
+          dataMap[key].toplam_net += ders.net || 0;
+          dataMap[key].ders_sayisi += 1;
+        });
+      }
+      // Geriye dönük uyumluluk: eski yapı
+      else if (sonuc.net !== undefined) {
+        dataMap[key].toplam_net += sonuc.net;
+        dataMap[key].ders_sayisi += 1;
+      }
     });
     
-    return Object.values(dataMap).map(d => ({
-      tarih: d.tarih,
-      tip: d.tip,
-      ortalama_net: (d.net / d.count).toFixed(2)
-    })).sort((a, b) => new Date(a.tarih) - new Date(b.tarih));
+    return Object.values(dataMap)
+      .filter(d => d.ders_sayisi > 0)
+      .map(d => ({
+        tarih: d.tarih,
+        tip: d.tip,
+        ortalama_net: (d.toplam_net / d.ders_sayisi).toFixed(2)
+      }))
+      .sort((a, b) => new Date(a.tarih) - new Date(b.tarih));
   };
 
   if (loading) {
