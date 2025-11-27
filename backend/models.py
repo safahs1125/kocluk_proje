@@ -142,3 +142,26 @@ class DashboardStats(BaseModel):
     aktif_gorev: int
     tamamlanan_gorev: int
     ortalama_net: float
+
+# Şifre Değiştirme
+class PasswordChange(BaseModel):
+    old_password: str
+    new_password: str
+
+# Takvim Notu
+class TakvimNotu(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    tarih: str
+    tip: str  # "not" veya "gorusme"
+    ogrenci_id: Optional[str] = None
+    baslik: str
+    aciklama: Optional[str] = None
+    renk: str = "blue"  # Takvimde görsel ayrım için
+
+class TakvimNotuCreate(BaseModel):
+    tarih: str
+    tip: str
+    ogrenci_id: Optional[str] = None
+    baslik: str
+    aciklama: Optional[str] = None
+    renk: str = "blue"
