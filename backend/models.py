@@ -101,9 +101,47 @@ class DenemeSonucuCreate(BaseModel):
 class OgrenciKonu(BaseModel):
     konu_id: str
     konu_adi: str
-    durum: str = "beklemede"  # beklemede, devam_ediyor, tamamlandi
+    durum: str = "baslanmadi"  # baslanmadi, devam_ediyor, tamamlandi
     tamamlandi: bool = False
     tamamlanma_tarihi: Optional[str] = None
+    notlar: Optional[str] = None  # Konu notu
+
+class KonuIlerlemeUpdate(BaseModel):
+    konu_id: str
+    durum: str  # baslanmadi, devam_ediyor, tamamlandi
+    tamamlandi: bool
+    tamamlanma_tarihi: Optional[str] = None
+    notlar: Optional[str] = None
+
+# Çalışma Süresi
+class CalismaKaydi(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    tarih: str
+    sure_dakika: int
+    aciklama: Optional[str] = None
+
+class CalismaKaydiCreate(BaseModel):
+    tarih: str
+    sure_dakika: int
+    aciklama: Optional[str] = None
+
+# Hedef
+class Hedef(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    tip: str  # konu, net, sure
+    baslik: str
+    hedef_deger: float
+    gerceklesen_deger: float = 0
+    baslangic_tarihi: str
+    bitis_tarihi: str
+    aktif: bool = True
+
+class HedefCreate(BaseModel):
+    tip: str
+    baslik: str
+    hedef_deger: float
+    baslangic_tarihi: str
+    bitis_tarihi: str
 
 # Öğrenci (Student) Models
 class Ogrenci(BaseModel):
