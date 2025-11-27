@@ -662,15 +662,26 @@ const StudentDetail = () => {
                               >
                                 <Checkbox
                                   checked={ogrenciKonu.tamamlandi}
-                                  onCheckedChange={() => handleKonuToggle(konu.id, false, ogrenciKonu.tamamlandi)}
+                                  onCheckedChange={() => handleKonuToggle(konu.id, false, ogrenciKonu.tamamlandi, ogrenciKonu.durum || 'baslanmadi')}
                                   className="border-2"
                                 />
                                 <div className="flex-1">
-                                  <span className={`font-medium ${ogrenciKonu.tamamlandi ? 'line-through text-gray-400' : 'text-gray-800'}`}>
-                                    {konu.ad}
-                                  </span>
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <span className={`font-medium ${ogrenciKonu.tamamlandi ? 'line-through text-gray-400' : 'text-gray-800'}`}>
+                                      {konu.ad}
+                                    </span>
+                                    <Badge className={
+                                      ogrenciKonu.durum === 'tamamlandi' ? 'bg-green-600' :
+                                      ogrenciKonu.durum === 'devam_ediyor' ? 'bg-yellow-600' :
+                                      'bg-gray-400'
+                                    }>
+                                      {ogrenciKonu.durum === 'tamamlandi' ? '✓ Tamamlandı' :
+                                       ogrenciKonu.durum === 'devam_ediyor' ? '⟳ Devam Ediyor' :
+                                       '○ Başlanmadı'}
+                                    </Badge>
+                                  </div>
                                   {ogrenciKonu.tamamlanma_tarihi && (
-                                    <div className="text-xs text-green-600 mt-1 flex items-center gap-1">
+                                    <div className="text-xs text-green-600 flex items-center gap-1">
                                       ✅ {ogrenciKonu.tamamlanma_tarihi}
                                     </div>
                                   )}
