@@ -433,10 +433,21 @@ async def create_deneme_sonucu(
     if not ogrenci:
         raise HTTPException(status_code=404, detail="Öğrenci bulunamadı")
     
-    # Calculate net score
-    net = sonuc.dogru - (sonuc.yanlis * 0.25)
+    # Calculate net scores for each subject
+    dersler_with_net = []
+    for ders in sonuc.dersler:
+        net = ders.dogru - (ders.yanlis * 0.25)
+        ders_data = ders.model_dump()
+        ders_data['net'] = round(net, 2)
+        dersler_with_net.append(ders_data)
     
-    new_sonuc = DenemeSonucu(**sonuc.model_dump(), net=net)
+    new_sonuc = DenemeSonucu(
+        tarih=sonuc.tarih,
+        sinav_tipi=sonuc.sinav_tipi,
+        dersler=dersler_with_net,
+        notlar=sonuc.notlar
+    )
+    
     await db.ogrenciler.update_one(
         {"id": ogrenci_id},
         {"$push": {"deneme_sonuclari": new_sonuc.model_dump()}}
