@@ -443,9 +443,14 @@ async def create_deneme_sonucu(
     dersler_with_net = []
     for ders in sonuc.dersler:
         net = ders.dogru - (ders.yanlis * 0.25)
-        ders_data = ders.model_dump()
-        ders_data['net'] = round(net, 2)
-        dersler_with_net.append(ders_data)
+        ders_sonuc = DersDenemeSonucu(
+            ders_adi=ders.ders_adi,
+            soru_sayisi=ders.soru_sayisi,
+            dogru=ders.dogru,
+            yanlis=ders.yanlis,
+            net=round(net, 2)
+        )
+        dersler_with_net.append(ders_sonuc)
     
     new_sonuc = DenemeSonucu(
         tarih=sonuc.tarih,
