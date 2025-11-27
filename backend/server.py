@@ -374,10 +374,6 @@ async def update_ayt_konu_ilerleme(
         {"id": ogrenci_id, "ayt_konular.konu_id": konu_id},
         {"$set": update_fields}
     )
-            "ayt_konular.$.tamamlandi": ilerleme.tamamlandi,
-            "ayt_konular.$.tamamlanma_tarihi": ilerleme.tamamlanma_tarihi
-        }}
-    )
     
     return {"message": "AYT konu ilerlemesi güncellendi"}
 
