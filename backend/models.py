@@ -76,7 +76,13 @@ class DersDenemeSonucu(BaseModel):
     soru_sayisi: int
     dogru: int
     yanlis: int
-    net: float
+    net: float = 0.0
+
+class DersDenemeSonucuCreate(BaseModel):
+    ders_adi: str
+    soru_sayisi: int
+    dogru: int
+    yanlis: int
 
 class DenemeSonucu(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -88,7 +94,7 @@ class DenemeSonucu(BaseModel):
 class DenemeSonucuCreate(BaseModel):
     tarih: str
     sinav_tipi: str
-    dersler: List[DersDenemeSonucu]
+    dersler: List[DersDenemeSonucuCreate]
     notlar: Optional[str] = None
 
 # Öğrenci Konu İlerlemesi
