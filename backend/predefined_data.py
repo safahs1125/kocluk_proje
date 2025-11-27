@@ -168,10 +168,10 @@ AYT_SAYISAL_KONULAR = {
 
 # AYT Eşit Ağırlık Konuları
 AYT_ESIT_AGIRLIK_DERSLER = [
-    {"ad": "Matematik", "sinav_tipi": "AYT", "bolum": "Eşit Ağırlık", "sira": 1},
-    {"ad": "Edebiyat", "sinav_tipi": "AYT", "bolum": "Eşit Ağırlık", "sira": 2},
-    {"ad": "Tarih-1", "sinav_tipi": "AYT", "bolum": "Eşit Ağırlık", "sira": 3},
-    {"ad": "Coğrafya-1", "sinav_tipi": "AYT", "bolum": "Eşit Ağırlık", "sira": 4},
+    {"ad": "Matematik", "sinav_tipi": "AYT", "bolum": "Eşit Ağırlık", "sira": 1, "soru_sayisi": 40},
+    {"ad": "Edebiyat", "sinav_tipi": "AYT", "bolum": "Eşit Ağırlık", "sira": 2, "soru_sayisi": 24},
+    {"ad": "Tarih-1", "sinav_tipi": "AYT", "bolum": "Eşit Ağırlık", "sira": 3, "soru_sayisi": 10},
+    {"ad": "Coğrafya-1", "sinav_tipi": "AYT", "bolum": "Eşit Ağırlık", "sira": 4, "soru_sayisi": 6},
 ]
 
 AYT_ESIT_AGIRLIK_KONULAR = {
