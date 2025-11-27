@@ -372,6 +372,102 @@ const StudentDetail = () => {
           </CardContent>
         </Card>
 
+        {/* Son 7 Gün Özeti Widget */}
+        {son7GunOzeti && (
+          <Card className="mb-6 shadow-xl border-2 border-indigo-200">
+            <CardHeader className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white">
+              <CardTitle className="flex items-center gap-2">
+                <Clock className="w-6 h-6" />
+                Son 7 Gün Özeti
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="bg-gradient-to-br from-blue-50 to-cyan-50 p-4 rounded-lg border-2 border-blue-200 text-center">
+                  <Clock className="w-8 h-8 mx-auto mb-2 text-blue-600" />
+                  <p className="text-sm text-gray-600">Toplam Çalışma</p>
+                  <p className="text-2xl font-bold text-blue-600">
+                    {Math.floor(son7GunOzeti.toplam_calisma_dakika / 60)}s {son7GunOzeti.toplam_calisma_dakika % 60}dk
+                  </p>
+                </div>
+                
+                <div className="bg-gradient-to-br from-green-50 to-emerald-50 p-4 rounded-lg border-2 border-green-200 text-center">
+                  <Target className="w-8 h-8 mx-auto mb-2 text-green-600" />
+                  <p className="text-sm text-gray-600">Tamamlanan Görev</p>
+                  <p className="text-2xl font-bold text-green-600">{son7GunOzeti.tamamlanan_gorev}</p>
+                </div>
+                
+                <div className="bg-gradient-to-br from-purple-50 to-pink-50 p-4 rounded-lg border-2 border-purple-200 text-center">
+                  <FileText className="w-8 h-8 mx-auto mb-2 text-purple-600" />
+                  <p className="text-sm text-gray-600">Deneme Sayısı</p>
+                  <p className="text-2xl font-bold text-purple-600">{son7GunOzeti.deneme_sayisi}</p>
+                </div>
+                
+                <div className="bg-gradient-to-br from-orange-50 to-red-50 p-4 rounded-lg border-2 border-orange-200 text-center">
+                  <TrendingUp className="w-8 h-8 mx-auto mb-2 text-orange-600" />
+                  <p className="text-sm text-gray-600">Ortalama Net</p>
+                  <p className="text-2xl font-bold text-orange-600">{son7GunOzeti.ortalama_net}</p>
+                </div>
+              </div>
+              
+              {/* Çalışma Kaydı Ekleme Butonu */}
+              <div className="mt-4 pt-4 border-t">
+                <Button 
+                  onClick={() => setShowCalismaForm(!showCalismaForm)}
+                  className="w-full bg-gradient-to-r from-indigo-600 to-purple-600"
+                  data-testid="add-study-session-button"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Çalışma Kaydı Ekle
+                </Button>
+                
+                {showCalismaForm && (
+                  <form onSubmit={handleAddCalisma} className="mt-4 p-4 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-sm font-medium">Tarih</label>
+                        <Input
+                          type="date"
+                          value={calismaForm.tarih}
+                          onChange={(e) => setCalismaForm({...calismaForm, tarih: e.target.value})}
+                          className="mt-1"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium">Süre (dakika)</label>
+                        <Input
+                          type="number"
+                          value={calismaForm.sure_dakika}
+                          onChange={(e) => setCalismaForm({...calismaForm, sure_dakika: parseInt(e.target.value)})}
+                          className="mt-1"
+                          min="0"
+                          required
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium">Açıklama (Opsiyonel)</label>
+                      <Input
+                        value={calismaForm.aciklama}
+                        onChange={(e) => setCalismaForm({...calismaForm, aciklama: e.target.value})}
+                        className="mt-1"
+                        placeholder="Ne çalıştığını yazabilirsin..."
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button type="submit" className="flex-1 bg-indigo-600">Kaydet</Button>
+                      <Button type="button" variant="outline" onClick={() => setShowCalismaForm(false)}>
+                        İptal
+                      </Button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Tabs */}
         <Tabs defaultValue="konular" className="space-y-4">
           <TabsList className="bg-white shadow-lg border-2">
