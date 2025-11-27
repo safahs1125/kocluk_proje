@@ -54,40 +54,46 @@ class Gorev(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     tarih: str
     aciklama: str
+    sure_dakika: int = 0  # Tahmini süre (dakika)
     tamamlandi: bool = False
     tamamlanma_tarihi: Optional[str] = None
 
 class GorevCreate(BaseModel):
     tarih: str
     aciklama: str
+    sure_dakika: int = 0
 
 class GorevUpdate(BaseModel):
     tamamlandi: bool
     tamamlanma_tarihi: Optional[str] = None
+    tarih: Optional[str] = None  # Sürükle-bırak için
 
-# Deneme Sonucu (Exam Result) Models
+# Deneme Sonucu (Exam Result) Models - Tek Ders
+class DersDenemeSonucu(BaseModel):
+    ders_adi: str
+    soru_sayisi: int
+    dogru: int
+    yanlis: int
+    net: float
+
 class DenemeSonucu(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     tarih: str
     sinav_tipi: str  # TYT or AYT
-    ders_adi: str
-    dogru: int
-    yanlis: int
-    net: float
+    dersler: List[DersDenemeSonucu]  # Çoklu ders
     notlar: Optional[str] = None
 
 class DenemeSonucuCreate(BaseModel):
     tarih: str
     sinav_tipi: str
-    ders_adi: str
-    dogru: int
-    yanlis: int
+    dersler: List[DersDenemeSonucu]
     notlar: Optional[str] = None
 
 # Öğrenci Konu İlerlemesi
 class OgrenciKonu(BaseModel):
     konu_id: str
     konu_adi: str
+    durum: str = "beklemede"  # beklemede, devam_ediyor, tamamlandi
     tamamlandi: bool = False
     tamamlanma_tarihi: Optional[str] = None
 
