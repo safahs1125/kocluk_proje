@@ -73,10 +73,19 @@ const StudentDetail = () => {
     }
   };
 
-  const handleKonuToggle = async (konuId, isTyt, currentStatus) => {
+  const handleKonuToggle = async (konuId, isTyt, currentStatus, currentDurum) => {
     try {
+      // Otomatik durum belirleme
+      let yeniDurum = currentDurum;
+      if (!currentStatus && currentDurum === 'baslanmadi') {
+        yeniDurum = 'devam_ediyor';
+      } else if (currentStatus) {
+        yeniDurum = 'tamamlandi';
+      }
+
       const data = {
         konu_id: konuId,
+        durum: yeniDurum,
         tamamlandi: !currentStatus,
         tamamlanma_tarihi: !currentStatus ? new Date().toISOString().split('T')[0] : null
       };
@@ -87,9 +96,21 @@ const StudentDetail = () => {
         await ogrenciAPI.updateAytKonu(id, konuId, data);
       }
 
-      fetchOgrenci();
+      fetchData();
     } catch (error) {
       console.error('Konu güncellenirken hata:', error);
+    }
+  };
+
+  const handleAddCalisma = async (e) => {
+    e.preventDefault();
+    try {
+      await calismaAPI.create(id, calismaForm);
+      setCalismaForm({ tarih: new Date().toISOString().split('T')[0], sure_dakika: 0, aciklama: '' });
+      setShowCalismaForm(false);
+      fetchData();
+    } catch (error) {
+      console.error('Çalışma kaydı eklenirken hata:', error);
     }
   };
 
@@ -97,9 +118,9 @@ const StudentDetail = () => {
     e.preventDefault();
     try {
       await gorevAPI.create(id, gorevForm);
-      setGorevForm({ tarih: '', aciklama: '' });
+      setGorevForm({ tarih: '', aciklama: '', sure_dakika: 0 });
       setShowGorevForm(false);
-      fetchOgrenci();
+      fetchData();
     } catch (error) {
       console.error('Görev eklenirken hata:', error);
     }
