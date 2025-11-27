@@ -111,10 +111,10 @@ TYT_KONULAR = {
 
 # AYT Sayısal Konuları
 AYT_SAYISAL_DERSLER = [
-    {"ad": "Matematik", "sinav_tipi": "AYT", "bolum": "Sayısal", "sira": 1},
-    {"ad": "Fizik", "sinav_tipi": "AYT", "bolum": "Sayısal", "sira": 2},
-    {"ad": "Kimya", "sinav_tipi": "AYT", "bolum": "Sayısal", "sira": 3},
-    {"ad": "Biyoloji", "sinav_tipi": "AYT", "bolum": "Sayısal", "sira": 4},
+    {"ad": "Matematik", "sinav_tipi": "AYT", "bolum": "Sayısal", "sira": 1, "soru_sayisi": 40},
+    {"ad": "Fizik", "sinav_tipi": "AYT", "bolum": "Sayısal", "sira": 2, "soru_sayisi": 14},
+    {"ad": "Kimya", "sinav_tipi": "AYT", "bolum": "Sayısal", "sira": 3, "soru_sayisi": 13},
+    {"ad": "Biyoloji", "sinav_tipi": "AYT", "bolum": "Sayısal", "sira": 4, "soru_sayisi": 13},
 ]
 
 AYT_SAYISAL_KONULAR = {
