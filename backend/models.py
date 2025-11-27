@@ -155,10 +155,13 @@ class Ogrenci(BaseModel):
     ayt_konular: List[OgrenciKonu] = []
     gorevler: List[Gorev] = []
     deneme_sonuclari: List[DenemeSonucu] = []
+    calisma_kayitlari: List[CalismaKaydi] = []  # YENİ
+    hedefler: List[Hedef] = []  # YENİ
     toplam_calisma_saati: float = 0
     guclu_yonler: List[str] = []
     zayif_yonler: List[str] = []
     motivasyon_mesaji: str = ""
+    koc_notlari: str = ""  # YENİ - Koç yorumları
 
 class OgrenciCreate(BaseModel):
     ad_soyad: str
