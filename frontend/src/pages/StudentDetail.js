@@ -574,15 +574,23 @@ const StudentDetail = () => {
                                     <span className={`font-medium ${ogrenciKonu.tamamlandi ? 'line-through text-gray-400' : 'text-gray-800'}`}>
                                       {konu.ad}
                                     </span>
-                                    <Badge className={
-                                      ogrenciKonu.durum === 'tamamlandi' ? 'bg-green-600' :
-                                      ogrenciKonu.durum === 'devam_ediyor' ? 'bg-yellow-600' :
-                                      'bg-gray-400'
-                                    }>
-                                      {ogrenciKonu.durum === 'tamamlandi' ? '✓ Tamamlandı' :
-                                       ogrenciKonu.durum === 'devam_ediyor' ? '⟳ Devam Ediyor' :
-                                       '○ Başlanmadı'}
-                                    </Badge>
+                                    <Select 
+                                      value={ogrenciKonu.durum || 'baslanmadi'}
+                                      onValueChange={(value) => handleKonuDurumDegistir(konu.id, true, value)}
+                                    >
+                                      <SelectTrigger className={`w-[140px] h-7 text-xs font-semibold ${
+                                        ogrenciKonu.durum === 'tamamlandi' ? 'bg-green-600 text-white border-green-700' :
+                                        ogrenciKonu.durum === 'devam_ediyor' ? 'bg-yellow-600 text-white border-yellow-700' :
+                                        'bg-gray-400 text-white border-gray-500'
+                                      }`}>
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="baslanmadi">○ Başlanmadı</SelectItem>
+                                        <SelectItem value="devam_ediyor">⟳ Devam Ediyor</SelectItem>
+                                        <SelectItem value="tamamlandi">✓ Tamamlandı</SelectItem>
+                                      </SelectContent>
+                                    </Select>
                                   </div>
                                   {ogrenciKonu.tamamlanma_tarihi && (
                                     <div className="text-xs text-green-600 flex items-center gap-1">
@@ -692,15 +700,23 @@ const StudentDetail = () => {
                                     <span className={`font-medium ${ogrenciKonu.tamamlandi ? 'line-through text-gray-400' : 'text-gray-800'}`}>
                                       {konu.ad}
                                     </span>
-                                    <Badge className={
-                                      ogrenciKonu.durum === 'tamamlandi' ? 'bg-green-600' :
-                                      ogrenciKonu.durum === 'devam_ediyor' ? 'bg-yellow-600' :
-                                      'bg-gray-400'
-                                    }>
-                                      {ogrenciKonu.durum === 'tamamlandi' ? '✓ Tamamlandı' :
-                                       ogrenciKonu.durum === 'devam_ediyor' ? '⟳ Devam Ediyor' :
-                                       '○ Başlanmadı'}
-                                    </Badge>
+                                    <Select 
+                                      value={ogrenciKonu.durum || 'baslanmadi'}
+                                      onValueChange={(value) => handleKonuDurumDegistir(konu.id, true, value)}
+                                    >
+                                      <SelectTrigger className={`w-[140px] h-7 text-xs font-semibold ${
+                                        ogrenciKonu.durum === 'tamamlandi' ? 'bg-green-600 text-white border-green-700' :
+                                        ogrenciKonu.durum === 'devam_ediyor' ? 'bg-yellow-600 text-white border-yellow-700' :
+                                        'bg-gray-400 text-white border-gray-500'
+                                      }`}>
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="baslanmadi">○ Başlanmadı</SelectItem>
+                                        <SelectItem value="devam_ediyor">⟳ Devam Ediyor</SelectItem>
+                                        <SelectItem value="tamamlandi">✓ Tamamlandı</SelectItem>
+                                      </SelectContent>
+                                    </Select>
                                   </div>
                                   {ogrenciKonu.tamamlanma_tarihi && (
                                     <div className="text-xs text-green-600 flex items-center gap-1">
