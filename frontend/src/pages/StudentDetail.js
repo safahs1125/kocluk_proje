@@ -102,6 +102,28 @@ const StudentDetail = () => {
     }
   };
 
+  const handleKonuDurumDegistir = async (konuId, isTyt, yeniDurum) => {
+    try {
+      const tamamlandi = yeniDurum === 'tamamlandi';
+      const data = {
+        konu_id: konuId,
+        durum: yeniDurum,
+        tamamlandi: tamamlandi,
+        tamamlanma_tarihi: tamamlandi ? new Date().toISOString().split('T')[0] : null
+      };
+
+      if (isTyt) {
+        await ogrenciAPI.updateTytKonu(id, konuId, data);
+      } else {
+        await ogrenciAPI.updateAytKonu(id, konuId, data);
+      }
+
+      fetchData();
+    } catch (error) {
+      console.error('Konu durumu güncellenirken hata:', error);
+    }
+  };
+
   const handleAddCalisma = async (e) => {
     e.preventDefault();
     try {
