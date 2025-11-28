@@ -720,29 +720,44 @@ const StudentDetail = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 {showGorevForm && (
-                  <form onSubmit={handleAddGorev} className="border rounded-lg p-4 bg-gray-50 space-y-3">
-                    <div>
-                      <label className="text-sm font-medium">Tarih</label>
-                      <input
-                        type="date"
-                        value={gorevForm.tarih}
-                        onChange={(e) => setGorevForm({...gorevForm, tarih: e.target.value})}
-                        className="w-full mt-1 px-3 py-2 border rounded-md"
-                        required
-                      />
+                  <form onSubmit={handleAddGorev} className="border rounded-lg p-4 bg-gradient-to-r from-green-50 to-emerald-50 space-y-3">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-sm font-medium">Tarih *</label>
+                        <input
+                          type="date"
+                          value={gorevForm.tarih}
+                          onChange={(e) => setGorevForm({...gorevForm, tarih: e.target.value})}
+                          className="w-full mt-1 px-3 py-2 border rounded-md"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium">Süre (dakika) *</label>
+                        <input
+                          type="number"
+                          value={gorevForm.sure_dakika}
+                          onChange={(e) => setGorevForm({...gorevForm, sure_dakika: parseInt(e.target.value) || 0})}
+                          className="w-full mt-1 px-3 py-2 border rounded-md"
+                          min="0"
+                          placeholder="60"
+                          required
+                        />
+                      </div>
                     </div>
                     <div>
-                      <label className="text-sm font-medium">Açıklama</label>
+                      <label className="text-sm font-medium">Açıklama *</label>
                       <textarea
                         value={gorevForm.aciklama}
                         onChange={(e) => setGorevForm({...gorevForm, aciklama: e.target.value})}
                         className="w-full mt-1 px-3 py-2 border rounded-md"
                         rows="3"
+                        placeholder="Matematik test çöz..."
                         required
                       />
                     </div>
                     <div className="flex gap-2">
-                      <Button type="submit" size="sm">Kaydet</Button>
+                      <Button type="submit" size="sm" className="bg-green-600">Kaydet</Button>
                       <Button type="button" variant="outline" size="sm" onClick={() => setShowGorevForm(false)}>
                         İptal
                       </Button>
@@ -755,21 +770,34 @@ const StudentDetail = () => {
                     ogrenci.gorevler.map((gorev) => (
                       <div 
                         key={gorev.id} 
-                        className="flex items-start gap-3 p-3 border rounded-lg hover:bg-gray-50"
+                        className="flex items-start gap-3 p-4 border-2 rounded-lg hover:shadow-md transition-all bg-gradient-to-r from-white to-gray-50"
                         data-testid={`task-${gorev.id}`}
                       >
                         <Checkbox
                           checked={gorev.tamamlandi}
                           onCheckedChange={() => handleToggleGorev(gorev.id, gorev.tamamlandi)}
+                          className="mt-1"
                         />
                         <div className="flex-1">
-                          <p className={gorev.tamamlandi ? 'line-through text-gray-400' : ''}>
-                            {gorev.aciklama}
-                          </p>
-                          <div className="flex gap-4 text-xs text-gray-500 mt-1">
-                            <span>📅 {gorev.tarih}</span>
+                          <div className="flex items-start justify-between mb-2">
+                            <p className={`font-semibold ${gorev.tamamlandi ? 'line-through text-gray-400' : 'text-gray-800'}`}>
+                              {gorev.aciklama}
+                            </p>
+                            {gorev.sure_dakika > 0 && (
+                              <Badge className="bg-purple-600 ml-2">
+                                <Clock className="w-3 h-3 mr-1" />
+                                {gorev.sure_dakika} dk
+                              </Badge>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap gap-3 text-xs text-gray-600">
+                            <span className="flex items-center gap-1">
+                              📅 Tarih: <strong>{gorev.tarih}</strong>
+                            </span>
                             {gorev.tamamlanma_tarihi && (
-                              <span>✅ Tamamlandı: {gorev.tamamlanma_tarihi}</span>
+                              <span className="flex items-center gap-1 text-green-600">
+                                ✅ Tamamlandı: <strong>{gorev.tamamlanma_tarihi}</strong>
+                              </span>
                             )}
                           </div>
                         </div>
