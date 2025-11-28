@@ -707,7 +707,15 @@ const StudentDetail = () => {
               <CardHeader>
                 <div className="flex justify-between items-center">
                   <div>
-                    <CardTitle>Görevler</CardTitle>
+                    <CardTitle className="flex items-center gap-3">
+                      Görevler
+                      {ogrenci.gorevler && ogrenci.gorevler.length > 0 && (
+                        <Badge className="bg-gradient-to-r from-purple-600 to-pink-600 text-white text-base px-4 py-1">
+                          <Clock className="w-4 h-4 mr-2" />
+                          Toplam: {ogrenci.gorevler.reduce((sum, g) => sum + (g.sure_dakika || 0), 0)} dk
+                        </Badge>
+                      )}
+                    </CardTitle>
                     <CardDescription>
                       Öğrenciye atanan günlük/haftalık görevler
                     </CardDescription>
