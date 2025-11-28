@@ -702,7 +702,7 @@ const StudentDetail = () => {
                                     </span>
                                     <Select 
                                       value={ogrenciKonu.durum || 'baslanmadi'}
-                                      onValueChange={(value) => handleKonuDurumDegistir(konu.id, true, value)}
+                                      onValueChange={(value) => handleKonuDurumDegistir(konu.id, false, value)}
                                     >
                                       <SelectTrigger className={`w-[140px] h-7 text-xs font-semibold ${
                                         ogrenciKonu.durum === 'tamamlandi' ? 'bg-green-600 text-white border-green-700' :
